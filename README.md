@@ -112,6 +112,10 @@ Online gaan alleen album- en artiestnamen of MusicBrainz-ID's naar buiten, nooit
 MusicBrainz krijgt maximaal één verzoek per seconde, zoals de site vraagt.
 Antwoorden worden 30 dagen bewaard in `~/.cache/liner/web`.
 
+## Notities
+
+Zie `NOTITIES.md` voor de stand van zaken en de volgende stappen.
+
 ## Licentie
 
 GPL-3.0-or-later, zie `LICENSE`.
