@@ -6,6 +6,7 @@ liner/core/discover.py
 liner/core/http.py
 liner/core/__init__.py
 liner/core/library.py
+liner/core/lyrics.py
 liner/core/musicbrainz.py
 liner/core/paths.py
 liner/core/scanner.py
@@ -20,11 +21,14 @@ liner/main.py
 liner/player.py
 liner/ui/album.py
 liner/ui/application.py
+liner/ui/artist.py
 liner/ui/covers.py
 liner/ui/home.py
 liner/ui/__init__.py
 liner/ui/look.py
+liner/ui/lyricsview.py
 liner/ui/mbview.py
+liner/ui/nowplaying.py
 liner/ui/playerbar.py
 liner/ui/preferences.py
 liner/ui/sources.py

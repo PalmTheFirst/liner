@@ -137,3 +137,27 @@ def folder_cover(directory):
             if stem + ext in by_lower:
                 return os.path.join(directory, by_lower[stem + ext])
     return None
+
+
+def embedded_lyrics(path):
+    """Songtekst die in het bestand zelf staat (tekst, mogelijk in LRC-vorm), of None."""
+    try:
+        file = mutagen.File(path)
+    except Exception:  # noqa: BLE001
+        return None
+    tags = getattr(file, "tags", None) if file is not None else None
+    if not tags:
+        return None
+    if hasattr(tags, "getall"):  # ID3
+        frames = tags.getall("USLT")
+        return frames[0].text if frames and frames[0].text.strip() else None
+    for key in ("lyrics", "LYRICS", "unsyncedlyrics", "UNSYNCEDLYRICS", "\xa9lyr"):
+        try:
+            value = tags.get(key)
+        except (KeyError, ValueError):
+            continue
+        if isinstance(value, list):
+            value = value[0] if value else None
+        if value and str(value).strip():
+            return str(value)
+    return None

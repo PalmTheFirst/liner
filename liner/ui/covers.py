@@ -60,6 +60,12 @@ class Covers:
         run_async(self._load, dict(album), on_done=done, on_error=lambda _e: self._pending.pop(key, None),
                   pool=image_pool)
 
+    @staticmethod
+    def artist_source(artist):
+        """Een artiest (dict uit Library.artists) als bron voor get() en get_look()."""
+        return {"album_key": "artist:" + artist["name"].casefold(), "kind": "artist", "name": artist["name"],
+                "on_jellyfin": artist.get("on_jellyfin")}
+
     def forget(self):
         self._memory.clear()
         self._looks.clear()
@@ -130,6 +136,8 @@ class Covers:
         return None
 
     def _fetch(self, album):
+        if album.get("kind") == "artist":
+            return self._fetch_artist(album)
         if album.get("first_file"):
             data = artwork.local_cover(album["first_file"])
             if data:
@@ -145,6 +153,30 @@ class Covers:
                 pass
         if self.app.config.get("online_artwork", True):
             url = artwork.online_url(album)
+            if url:
+                try:
+                    return http.get_bytes(url)
+                except OSError:
+                    return None
+        return None
+
+    def _fetch_artist(self, artist):
+        """Foto van een artiest: van Jellyfin, anders van Deezer (de juiste naamgenoot)."""
+        client = self.app.jellyfin
+        if artist.get("on_jellyfin") and client:
+            try:
+                request = urllib.request.Request(client.artist_image_url(artist["name"], SIZE),
+                                                 headers={"Authorization": client._auth_header()})
+                with urllib.request.urlopen(request, timeout=15) as response:
+                    return response.read()
+            except OSError:
+                pass
+        if self.app.config.get("online_artwork", True):
+            from ..core import discover
+
+            ours = {artwork._norm(a["album"]) for a in self.app.library.artist_albums(artist["name"])}
+            hit = discover._deezer_artist(artist["name"], ours)
+            url = hit and (hit.get("picture_xl") or hit.get("picture_big"))
             if url:
                 try:
                     return http.get_bytes(url)

@@ -21,6 +21,11 @@ class LinerApplication(Adw.Application):
         self.library = Library()
         self.covers = Covers(self)
         self.jellyfin = JellyfinClient.from_config(self.config)
+        self.albums_by_key = {}
+
+    def album_for(self, track):
+        """Het album (dict uit Library.albums) waar een nummer bij hoort."""
+        return self.albums_by_key.get(track["album_key"])
 
     def do_startup(self):
         Adw.Application.do_startup(self)

@@ -29,7 +29,17 @@ Fedora GNOME als Flatpak; een Windows-versie en een Android-app zijn voorzien (z
   (bijv. *FLAC · 24-bit · 96 kHz*) en een markering bij het nummer dat speelt
 - Hoezen: ingebed in het bestand → `cover.jpg`/`folder.jpg` → Jellyfin → online
   (Cover Art Archive, Deezer, iTunes; uit te zetten)
-- Afspelen met wachtrij, naadloos (gapless), willekeurig, spatie = afspelen/pauzeren
+- **Afspeelbalk** zoals in Gelei: links groot de hoes, titel, artiest, album en kwaliteit (*Hi-Res*,
+  *Lossless*); in het midden de bediening met tijdlijn; rechts volume, songtekst en het paneel
+- **Speelt nu-paneel** rechts (Ctrl+P): grote hoes, artiest en album (klikbaar), bediening met
+  willekeurig en herhalen, volume en de wachtrij
+- **Meelopende songteksten** (Ctrl+L): de actieve regel licht op en scrolt mee, klik op een regel om
+  erheen te springen. Bronnen: een `.lrc`-bestand naast het nummer, de tekst in het bestand zelf,
+  je Jellyfin-server, of online via [LRCLIB](https://lrclib.net)
+- **Artiestenpagina's** (tab *Artiesten*, of klik op een artiestnaam): foto (van Jellyfin of Deezer)
+  als wazige achtergrond, populaire nummers, albums en *Lijkt op* (eerst artiesten uit je eigen
+  bibliotheek, daarna nieuwe tips)
+- Afspelen met wachtrij, naadloos (gapless), willekeurig, herhalen; spatie = afspelen/pauzeren
 - Bibliotheek bijwerken: Ctrl+R of F5 (gebeurt ook bij het opstarten)
 - **Vergelijken met MusicBrainz** (alleen bekijken; er wordt niets aangepast):
   - op elke albumpagina: welke release het is (met link naar musicbrainz.org), hoe zeker Liner is,
@@ -48,8 +58,8 @@ Fedora GNOME als Flatpak; een Windows-versie en een Android-app zijn voorzien (z
 1. **Correcties overnemen** uit de vergelijking: per verschil of per album, in de bestanden zelf
    (mutagen) of op de Jellyfin-server (vereist een beheerdersaccount). Daarna: nummers met
    rommelige tags herkennen via een audio-fingerprint (Chromaprint/AcoustID).
-2. Songteksten die meelopen (LRCLIB) en achtergrond van Wikipedia; de code hiervoor komt uit Gelei.
-3. Artiestenpagina's, afspeellijsten, MPRIS (mediatoetsen en GNOME-mediaregeling).
+2. Achtergrond van Wikipedia bij nummer, album en artiest (de code hiervoor komt uit Gelei).
+3. Afspeellijsten, MPRIS (mediatoetsen en GNOME-mediaregeling).
 4. Windows-versie.
 5. Android-app.
 

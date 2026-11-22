@@ -48,7 +48,7 @@ def format_time(seconds):
 def quality(track):
     """'FLAC · 24-bit · 96 kHz' of 'MP3 · 320 kbps'."""
     parts = [track.get("codec")]
-    lossless = (track.get("codec") or "") in ("FLAC", "ALAC", "WAV", "AIFF", "APE", "WavPack", "DSD")
+    lossless = quality_tag(track) is not None
     if lossless:
         if track.get("bit_depth"):
             parts.append(f"{track['bit_depth']}-bit")
@@ -58,3 +58,16 @@ def quality(track):
         kbps = track["bitrate"] // 1000 if track["bitrate"] > 10_000 else track["bitrate"]
         parts.append(f"{kbps} kbps")
     return " · ".join(p for p in parts if p)
+
+
+LOSSLESS = ("FLAC", "ALAC", "WAV", "AIFF", "APE", "WavPack", "DSD", "PCM_S16LE", "PCM_S24LE")
+
+
+def quality_tag(track):
+    """'Hi-Res' (meer dan cd-kwaliteit), 'Lossless' of None."""
+    codec = (track.get("codec") or "").upper()
+    if not any(codec == c.upper() or codec.startswith("PCM") for c in LOSSLESS):
+        return None
+    if (track.get("bit_depth") or 0) > 16 or (track.get("sample_rate") or 0) > 48000:
+        return "Hi-Res"
+    return "Lossless"

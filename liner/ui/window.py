@@ -10,7 +10,9 @@ from ..i18n import _, format_number, ngettext
 from ..player import Player
 from . import look
 from .album import AlbumPage
+from .artist import ArtistPage, ArtistsView
 from .home import HomePage
+from .nowplaying import NowPlayingPanel
 from .playerbar import PlayerBar
 from .sources import choose_folders, open_jellyfin_login
 from .utils import run_async
@@ -42,9 +44,23 @@ class LinerWindow(Adw.ApplicationWindow):
         self.nav.add(self._build_albums_page())
         self.nav.connect("popped", lambda _nav, page: hasattr(page, "cleanup") and page.cleanup())
 
-        outer = Adw.ToolbarView(content=self.nav)
+        # Speelt nu-paneel rechts (zoals in Gelei), afspeelbalk onderaan over de hele breedte.
+        self.now_playing = NowPlayingPanel(self)
+        self.split = Adw.OverlaySplitView(sidebar_position=Gtk.PackType.END, show_sidebar=False,
+                                          min_sidebar_width=340, max_sidebar_width=420, sidebar_width_fraction=0.3,
+                                          enable_show_gesture=False, content=self.nav, sidebar=self.now_playing)
+        outer = Adw.ToolbarView(content=self.split)
         self.playerbar = PlayerBar(self)
         outer.add_bottom_bar(self.playerbar.frame)
+        breakpoint = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 860sp"))
+        breakpoint.add_setter(self.split, "collapsed", True)
+        self.add_breakpoint(breakpoint)
+        for name, callback in (("now-playing", self._toggle_now_playing), ("lyrics", self._toggle_lyrics)):
+            action = Gio.SimpleAction.new(name, None)
+            action.connect("activate", callback)
+            self.add_action(action)
+        app.set_accels_for_action("win.now-playing", ["<Control>p"])
+        app.set_accels_for_action("win.lyrics", ["<Control>l"])
         self.toasts.set_child(outer)
         self.set_content(self.toasts)
 
@@ -85,7 +101,7 @@ class LinerWindow(Adw.ApplicationWindow):
                                        tooltip_text=_("Hoofdmenu")))
 
         self.search_entry = Gtk.SearchEntry(placeholder_text=_("Zoek op album of artiest"), hexpand=True)
-        self.search_entry.connect("search-changed", lambda *_: self._filter.changed(Gtk.FilterChange.DIFFERENT))
+        self.search_entry.connect("search-changed", self._on_search)
         clamp = Adw.Clamp(maximum_size=480, child=self.search_entry)
         search_bar = Gtk.SearchBar(child=clamp, key_capture_widget=self)
         search_bar.connect_entry(self.search_entry)
@@ -124,8 +140,11 @@ class LinerWindow(Adw.ApplicationWindow):
         self.home = HomePage(self)
         self.views.add_titled_with_icon(self.home, "home", _("Start"), "go-home-symbolic")
         self.views.add_titled_with_icon(self.stack, "albums", _("Albums"), "media-optical-cd-audio-symbolic")
+        self.artists = ArtistsView(self)
+        self.views.add_titled_with_icon(self.artists, "artists", _("Artiesten"), "system-users-symbolic")
         self.views.connect("notify::visible-child-name", lambda *_: self.update_backdrop())
-        self.search_button.connect("toggled", lambda b: b.get_active() and self.views.set_visible_child_name("albums"))
+        self.search_button.connect("toggled", lambda b: b.get_active() and self.views.get_visible_child_name() == "home"
+                                   and self.views.set_visible_child_name("albums"))
 
         view = Adw.ToolbarView(content=self.views, css_classes=["blur-page"])
         view.add_top_bar(header)
@@ -182,6 +201,8 @@ class LinerWindow(Adw.ApplicationWindow):
         albums = self.app.library.albums()
         self.store.splice(0, self.store.get_n_items(), [AlbumItem(a) for a in albums])
         self.stack.set_visible_child_name("albums" if albums else "empty")
+        self.app.albums_by_key = {a["album_key"]: a for a in albums}
+        self.artists.reload()
         self.spinner.set_tooltip_text(ngettext("{n} album", "{n} albums", len(albums)).format(
             n=format_number(len(albums))))
         self.home.refresh()
@@ -224,6 +245,40 @@ class LinerWindow(Adw.ApplicationWindow):
 
     def open_album(self, album):
         self.nav.push(AlbumPage(self, album))
+
+    def open_artist(self, name):
+        artist = self.app.library.artist(name)
+        if not artist:
+            self.toast(_("{name} staat niet in je bibliotheek").format(name=name))
+            return
+        existing = self.nav.find_page("artist:" + artist["name"].casefold())
+        if existing:
+            self.nav.pop_to_page(existing)
+        else:
+            self.nav.push(ArtistPage(self, artist))
+
+    def _on_search(self, entry):
+        self._filter.changed(Gtk.FilterChange.DIFFERENT)
+        self.artists.set_search(entry.get_text())
+
+    # ------------------------------------------------------------- Speelt nu
+
+    def _toggle_now_playing(self, *_args):
+        if self.player.current is None:
+            return
+        show = not (self.split.get_show_sidebar() and self.now_playing.pages.get_visible_child_name() == "playing")
+        self.now_playing.show_page("playing")
+        self.split.set_show_sidebar(show)
+
+    def _toggle_lyrics(self, *_args):
+        if self.player.current is None:
+            return
+        show = not (self.split.get_show_sidebar() and self.now_playing.pages.get_visible_child_name() == "lyrics")
+        self.now_playing.show_page("lyrics")
+        self.split.set_show_sidebar(show)
+
+    def close_now_playing(self):
+        self.split.set_show_sidebar(False)
 
     def play_album(self, album, shuffle=False):
         tracks = self.app.library.album_tracks(album["album_key"])

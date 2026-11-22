@@ -115,6 +115,18 @@ class JellyfinClient:
             "startIndex": start, "limit": limit, "sortBy": "SortName",
         }) or {}
 
+    def lyrics(self, item_id):
+        """Songtekst die de server heeft ({'Lyrics': [{'Text', 'Start'}]}), of None."""
+        try:
+            return self._request("GET", f"/Audio/{item_id}/Lyrics")
+        except ServerError:
+            return None
+
+    def artist_image_url(self, name, size=480):
+        from urllib.parse import quote
+        return f"{self.server}/Artists/{quote(name, safe='')}/Images/Primary/0?" + urlencode(
+            {"fillWidth": size, "fillHeight": size, "quality": 90})
+
     def mark_played(self, item_id):
         """Telt één keer afspelen op de server (afspeelaantal en datum)."""
         self._request("POST", f"/UserPlayedItems/{item_id}", {"userId": self.user_id})

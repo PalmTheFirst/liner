@@ -231,3 +231,40 @@ class Library:
                            key=lambda a: a["plays"], reverse=True)
         never = [a for a in albums if not a["plays"]]
         return {"recent": recent[:limit], "added": added[:limit], "forgotten": forgotten[:limit], "never": never}
+
+    # --------------------------------------------------------------- artiesten
+
+    def artists(self):
+        """Eén dict per albumartiest: naam, MusicBrainz-ID, albums, nummers, keer beluisterd."""
+        sql = """
+            SELECT MAX(COALESCE(album_artist, artist)) AS name, MAX(mb_artist) AS mbid,
+                   COUNT(DISTINCT album_key) AS albums, COUNT(*) AS tracks,
+                   COALESCE(SUM(play_count), 0) AS plays,
+                   MAX(CASE WHEN source = 'jellyfin' THEN 1 ELSE 0 END) AS on_jellyfin
+            FROM tracks WHERE COALESCE(album_artist, artist) IS NOT NULL
+            GROUP BY lower(COALESCE(album_artist, artist))
+        """
+        with self._lock:
+            rows = [dict(r) for r in self._db.execute(sql)]
+        rows.sort(key=lambda a: _sort_text(a["name"]))
+        return rows
+
+    def artist(self, name):
+        key = (name or "").casefold()
+        return next((a for a in self.artists() if a["name"].casefold() == key), None)
+
+    def artist_albums(self, name):
+        key = (name or "").casefold()
+        albums = [a for a in self.albums() if (a["artist"] or "").casefold() == key]
+        albums.sort(key=lambda a: (-(a["year"] or 0), _sort_text(a["album"])))
+        return albums
+
+    def artist_tracks(self, name, limit=None):
+        """Alle nummers van (of met) deze artiest, meest beluisterd eerst."""
+        with self._lock:
+            rows = self._db.execute(
+                "SELECT * FROM tracks WHERE lower(COALESCE(album_artist, artist)) = lower(?) OR lower(artist) = lower(?) "
+                "ORDER BY COALESCE(play_count, 0) DESC, last_played DESC, album, disc_no, track_no",
+                (name, name))
+            tracks = [dict(r) for r in rows]
+        return tracks[:limit] if limit else tracks

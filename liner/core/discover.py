@@ -143,3 +143,25 @@ def artist_albums(artist_id):
 
 def bandcamp_url(name):
     return "https://bandcamp.com/search?" + urllib.parse.urlencode({"q": name, "item_type": "b"})
+
+
+def related(library, name):
+    """Blokkerend. Artiesten die op deze artiest lijken (Deezer), met 'owned' als je ze al hebt."""
+    owned = {_norm(n): n for n in library.artist_names()}
+    ours = {_norm(a["album"]) for a in library.artist_albums(name)}
+
+    def fetch():
+        match = _deezer_artist(name, ours)
+        if not match:
+            return []
+        data = http.get_json(f"https://api.deezer.com/artist/{match['id']}/related", {"limit": 20})
+        return [{"id": h["id"], "name": h.get("name"), "picture": h.get("picture_xl") or h.get("picture_big"),
+                 "link": h.get("link") or f"https://www.deezer.com/artist/{h['id']}", "because": [name]}
+                for h in data.get("data") or []]
+
+    result = http.cached(f"related:{_norm(name)}", fetch) or []
+    for entry in result:
+        entry["owned"] = owned.get(_norm(entry["name"]))
+    # Wat je al hebt eerst: daar kun je direct naartoe.
+    result.sort(key=lambda e: not e["owned"])
+    return result

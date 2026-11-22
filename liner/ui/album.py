@@ -71,8 +71,11 @@ class AlbumPage(Adw.NavigationPage):
         info = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, valign=Gtk.Align.CENTER, hexpand=True)
         info.append(Gtk.Label(label=self.album["album"] or _("Onbekend album"), xalign=0, wrap=True,
                               css_classes=["title-1"]))
-        info.append(Gtk.Label(label=self.album["artist"] or _("Onbekende artiest"), xalign=0, wrap=True,
-                              css_classes=["title-4"]))
+        artist = Gtk.Button(child=Gtk.Label(label=self.album["artist"] or _("Onbekende artiest"), xalign=0, wrap=True,
+                                            css_classes=["title-4"]),
+                            halign=Gtk.Align.START, css_classes=["flat", "inline-link"], tooltip_text=_("Naar artiest"))
+        artist.connect("clicked", lambda *_: self.window.open_artist(self.album["artist"]))
+        info.append(artist)
         details = []
         if self.album.get("year"):
             details.append(str(self.album["year"]))

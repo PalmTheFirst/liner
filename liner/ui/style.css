@@ -119,3 +119,134 @@ toolbarview.blur-page > .top-bar searchbar > revealer > box {
 .player-bar scale highlight {
   background-color: var(--accent-bg-color);
 }
+
+button.bar-left {
+  padding: 4px 8px 4px 4px;
+  border-radius: 12px;
+}
+
+button.bar-play {
+  min-width: 42px;
+  min-height: 42px;
+}
+
+.quality-tag {
+  font-size: 0.75em;
+  font-weight: 800;
+  padding: 1px 7px;
+  border-radius: 999px;
+  color: var(--accent-color);
+  background-color: alpha(var(--accent-bg-color), 0.18);
+}
+
+.quality-label {
+  color: var(--accent-color);
+  font-feature-settings: "tnum";
+}
+
+.inline-link {
+  padding: 2px 6px;
+  margin-left: -6px;
+  min-height: 0;
+}
+
+/* Speelt nu-paneel */
+
+.blur-bin.sidebar-blur {
+  color: var(--sidebar-bg-color);
+}
+
+.blur-bin.sidebar-blur > * {
+  color: var(--sidebar-fg-color);
+}
+
+.cover-button {
+  padding: 0;
+  border-radius: 12px;
+}
+
+button.np-play {
+  min-width: 58px;
+  min-height: 58px;
+  -gtk-icon-size: 24px;
+}
+
+.mode-on,
+togglebutton.flat:checked {
+  color: var(--accent-color);
+}
+
+togglebutton.flat.circular:checked {
+  background-color: alpha(var(--accent-bg-color), 0.16);
+}
+
+scale.np-scale {
+  padding-top: 6px;
+  padding-bottom: 2px;
+}
+
+/* Songtekst */
+
+.lyric-line {
+  font-size: 1.55em;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  padding: 6px 10px;
+  border-radius: 10px;
+  opacity: 0.4;
+  transition: opacity 250ms ease-out;
+}
+
+button.lyric-line {
+  min-height: 0;
+}
+
+button.lyric-line label {
+  line-height: 1.25;
+}
+
+.lyric-line.lyric-past {
+  opacity: 0.62;
+}
+
+.lyric-line.lyric-active {
+  opacity: 1;
+}
+
+.lyric-line.lyric-plain {
+  opacity: 0.92;
+  font-size: 1.3em;
+  padding-top: 3px;
+  padding-bottom: 3px;
+}
+
+.lyric-line.lyric-gap {
+  font-size: 1.1em;
+}
+
+.lyrics-mini {
+  padding: 8px 10px;
+  border-radius: 14px;
+  background-color: alpha(currentColor, 0.07);
+}
+
+/* Artiesten */
+
+.artist-name {
+  font-size: 3em;
+  font-weight: 900;
+}
+
+/* Tekst in knoppen is standaard vet; in het linkerblok van de balk alleen de titel. */
+button.bar-left label {
+  font-weight: normal;
+}
+
+button.bar-left label.heading {
+  font-weight: 800;
+}
+
+/* Ronde artiestfoto's: ook de schaduw rond */
+avatar.cover-shadow {
+  border-radius: 9999px;
+}
