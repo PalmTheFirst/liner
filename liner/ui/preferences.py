@@ -38,6 +38,11 @@ class PreferencesDialog(Adw.PreferencesDialog):
                            active=app.config.get("musicbrainz", True))
         mb.connect("notify::active", lambda row, _p: self._set("musicbrainz", row.get_active()))
         online.add(mb)
+        tips = Adw.SwitchRow(title=_("Advies op de startpagina"),
+                             subtitle=_("Vergelijkbare artiesten via Deezer en ListenBrainz"),
+                             active=app.config.get("discover", True))
+        tips.connect("notify::active", lambda row, _p: self._set("discover", row.get_active()))
+        online.add(tips)
         page.add(online)
 
         general = Adw.PreferencesGroup(title=_("Algemeen"))

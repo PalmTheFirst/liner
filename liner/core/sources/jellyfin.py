@@ -1,6 +1,7 @@
 """Muziek van een Jellyfin-server (10.9 of nieuwer). Afgeleid van de client in Gelei."""
 
 import json as jsonlib
+from datetime import datetime, timezone
 import socket
 import urllib.error
 import urllib.request
@@ -110,9 +111,13 @@ class JellyfinClient:
     def audio_items(self, start=0, limit=PAGE):
         return self._request("GET", "/Items", {
             "userId": self.user_id, "recursive": "true", "includeItemTypes": "Audio",
-            "fields": "ProviderIds,MediaSources,DateCreated", "enableImages": "false",
+            "fields": "ProviderIds,MediaSources,DateCreated", "enableImages": "false", "enableUserData": "true",
             "startIndex": start, "limit": limit, "sortBy": "SortName",
         }) or {}
+
+    def mark_played(self, item_id):
+        """Telt één keer afspelen op de server (afspeelaantal en datum)."""
+        self._request("POST", f"/UserPlayedItems/{item_id}", {"userId": self.user_id})
 
     def stream_url(self, item_id):
         """Het originele bestand, zonder transcoderen; GStreamer speelt het zelf af."""
@@ -150,7 +155,20 @@ def _track(item):
         "mtime": None,
         "size": source.get("Size"),
         "art": item.get("AlbumId"),
+        "play_count": (item.get("UserData") or {}).get("PlayCount") or 0,
+        "last_played": _timestamp((item.get("UserData") or {}).get("LastPlayedDate")),
+        "added": _timestamp(item.get("DateCreated")),
     }
+
+
+def _timestamp(text):
+    """'2024-05-01T12:34:56.1234567Z' → seconden sinds 1970, of None."""
+    if not text:
+        return None
+    try:
+        return datetime.fromisoformat(text[:19]).replace(tzinfo=timezone.utc).timestamp()
+    except ValueError:
+        return None
 
 
 def sync(library, client, progress=None, cancelled=lambda: False):

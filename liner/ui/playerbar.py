@@ -1,6 +1,7 @@
 from gi.repository import Gtk, Pango
 
 from ..i18n import _
+from . import look
 from .utils import format_time
 
 
@@ -8,9 +9,13 @@ class PlayerBar(Gtk.Box):
     """Afspeelbalk onderin: hoes, titel, knoppen en voortgang."""
 
     def __init__(self, window):
-        super().__init__(spacing=12, margin_start=12, margin_end=12, margin_top=6, margin_bottom=6,
-                         visible=False, css_classes=["player-bar"])
+        super().__init__(spacing=12, margin_start=12, margin_end=12, margin_top=8, margin_bottom=8,
+                         css_classes=["player-bar"])
         self.window = window
+        # De balk zelf staat in een BlurBin: wazige hoes en accentkleur van wat er speelt.
+        self.frame = look.BlurBin(child=self)
+        self.frame.set_visible(False)
+        self.frame.add_css_class("bar-blur")
         player = window.player
 
         self.cover = Gtk.Image(pixel_size=48, icon_name="media-optical-cd-audio-symbolic",
@@ -61,7 +66,7 @@ class PlayerBar(Gtk.Box):
         track = player.current
         if not track:
             return
-        self.set_visible(True)
+        self.frame.set_visible(True)
         self.title.set_label(track["title"] or "")
         self.artist.set_label(track["artist"] or track["album_artist"] or "")
         self.scale.set_range(0, max(1.0, float(track["duration"] or 1)))
@@ -70,6 +75,12 @@ class PlayerBar(Gtk.Box):
         album = next((a for a in self._albums() if a["album_key"] == track["album_key"]), None)
         if album:
             self.window.app.covers.get(album, lambda texture: self._set_cover(track, texture))
+            self.window.app.covers.get_look(album, lambda result: self._set_look(track, result))
+
+    def _set_look(self, track, result):
+        if self.window.player.current is track:
+            self.frame.set_texture(result[0])
+            look.set_accent(self.frame, result[1])
 
     def _albums(self):
         store = self.window.store

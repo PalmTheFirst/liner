@@ -1,20 +1,121 @@
+/* Albumraster */
+
 .album-grid {
   padding: 18px;
 }
 
 .album-grid > child {
   padding: 8px;
-  border-radius: 12px;
+  border-radius: 14px;
+  transition: background-color 150ms ease;
+}
+
+.album-grid > child:hover {
+  background-color: alpha(var(--window-fg-color), 0.06);
 }
 
 .album-tile {
   min-width: 170px;
 }
 
+/* Hoezen */
+
 .cover {
-  border-radius: 8px;
+  border-radius: 10px;
 }
+
+.cover-shadow {
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.28), 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+
+/* Kaarten op de startpagina: afspeelknop verschijnt bij aanwijzen */
+
+button.album-card {
+  padding: 8px;
+  border-radius: 16px;
+}
+
+button.album-card:hover {
+  background-color: alpha(var(--window-fg-color), 0.07);
+}
+
+button.card-play {
+  min-width: 42px;
+  min-height: 42px;
+  opacity: 0;
+  transition: opacity 150ms ease, transform 150ms ease;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+button.album-card:hover button.card-play,
+button.card-play:focus-visible {
+  opacity: 1;
+}
+
+.hero {
+  padding: 12px 0 8px 0;
+}
+
+button.hero-cover {
+  padding: 0;
+  border-radius: 12px;
+}
+
+.track-tile {
+  padding: 6px 10px;
+  border-radius: 10px;
+}
+
+flowboxchild:hover .track-tile {
+  background-color: alpha(var(--window-fg-color), 0.07);
+}
+
+flowboxchild {
+  border-radius: 10px;
+  padding: 0;
+}
+
+button.small-pill {
+  padding: 4px 14px;
+  min-height: 0;
+}
+
+/* Wazige achtergronden (BlurBin tekent zelf; 'color' geeft de achtergrondtint door) */
+
+.blur-bin {
+  color: var(--window-bg-color);
+}
+
+.blur-bin > * {
+  color: var(--window-fg-color);
+}
+
+.blur-bin.bar-blur {
+  color: var(--headerbar-bg-color);
+}
+
+.blur-bin.bar-blur > * {
+  color: var(--headerbar-fg-color);
+}
+
+toolbarview.blur-page > .top-bar,
+toolbarview.blur-page > .top-bar headerbar,
+toolbarview.blur-page > .top-bar searchbar > revealer > box {
+  background: none;
+  box-shadow: none;
+}
+
+.blur-bin .boxed-list,
+.blur-bin .card {
+  background-color: alpha(var(--card-bg-color), 0.62);
+}
+
+/* Afspeelbalk */
 
 .player-bar {
   min-height: 56px;
+}
+
+.player-bar scale highlight {
+  background-color: var(--accent-bg-color);
 }

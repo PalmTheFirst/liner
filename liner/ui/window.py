@@ -1,4 +1,6 @@
+import random
 import threading
+import time
 
 from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk, Pango
 
@@ -6,7 +8,9 @@ from .. import APP_NAME
 from ..core import scanner
 from ..i18n import _, format_number, ngettext
 from ..player import Player
+from . import look
 from .album import AlbumPage
+from .home import HomePage
 from .playerbar import PlayerBar
 from .sources import choose_folders, open_jellyfin_login
 from .utils import run_async
@@ -29,14 +33,18 @@ class LinerWindow(Adw.ApplicationWindow):
 
         self.player = Player(self._uri_for)
         self.player.connect("error", lambda _p, msg: self.toast(_("Kan niet afspelen: {msg}").format(msg=msg)))
+        self._counted = False
+        self.player.connect("track-changed", self._on_track_changed)
+        self.player.connect("position", self._on_position)
 
         self.toasts = Adw.ToastOverlay()
         self.nav = Adw.NavigationView()
         self.nav.add(self._build_albums_page())
+        self.nav.connect("popped", lambda _nav, page: hasattr(page, "cleanup") and page.cleanup())
 
         outer = Adw.ToolbarView(content=self.nav)
         self.playerbar = PlayerBar(self)
-        outer.add_bottom_bar(self.playerbar)
+        outer.add_bottom_bar(self.playerbar.frame)
         self.toasts.set_child(outer)
         self.set_content(self.toasts)
 
@@ -52,8 +60,8 @@ class LinerWindow(Adw.ApplicationWindow):
 
     def _build_albums_page(self):
         header = Adw.HeaderBar()
-        self.title = Adw.WindowTitle(title=APP_NAME)
-        header.set_title_widget(self.title)
+        self.views = Adw.ViewStack(vhomogeneous=False)
+        header.set_title_widget(Adw.ViewSwitcher(stack=self.views, policy=Adw.ViewSwitcherPolicy.WIDE))
 
         self.search_button = Gtk.ToggleButton(icon_name="system-search-symbolic", tooltip_text=_("Zoeken"))
         header.pack_start(self.search_button)
@@ -113,14 +121,26 @@ class LinerWindow(Adw.ApplicationWindow):
         self.stack.add_named(empty, "empty")
         self.stack.add_named(scrolled, "albums")
 
-        view = Adw.ToolbarView(content=self.stack)
+        self.home = HomePage(self)
+        self.views.add_titled_with_icon(self.home, "home", _("Start"), "go-home-symbolic")
+        self.views.add_titled_with_icon(self.stack, "albums", _("Albums"), "media-optical-cd-audio-symbolic")
+        self.views.connect("notify::visible-child-name", lambda *_: self.update_backdrop())
+        self.search_button.connect("toggled", lambda b: b.get_active() and self.views.set_visible_child_name("albums"))
+
+        view = Adw.ToolbarView(content=self.views, css_classes=["blur-page"])
         view.add_top_bar(header)
         view.add_top_bar(search_bar)
-        return Adw.NavigationPage(title=_("Albums"), tag="albums", child=view)
+        # De wazige hoes van de startpagina loopt door achter de kopbalk.
+        self.main_backdrop = look.BlurBin(child=view, height=560)
+        return Adw.NavigationPage(title=APP_NAME, tag="albums", child=self.main_backdrop)
+
+    def update_backdrop(self):
+        on_home = self.views.get_visible_child_name() == "home"
+        self.main_backdrop.set_texture(self.home.backdrop if on_home else None)
 
     def _setup_tile(self, _factory, item):
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, css_classes=["album-tile"])
-        cover = Gtk.Stack(css_classes=["cover", "card"], overflow=Gtk.Overflow.HIDDEN,
+        cover = Gtk.Stack(css_classes=["cover", "cover-shadow"], overflow=Gtk.Overflow.HIDDEN,
                           width_request=170, height_request=170, halign=Gtk.Align.CENTER)
         cover.add_named(Gtk.Image(icon_name="media-optical-cd-audio-symbolic", pixel_size=64,
                                   css_classes=["dim-label"]), "placeholder")
@@ -162,9 +182,9 @@ class LinerWindow(Adw.ApplicationWindow):
         albums = self.app.library.albums()
         self.store.splice(0, self.store.get_n_items(), [AlbumItem(a) for a in albums])
         self.stack.set_visible_child_name("albums" if albums else "empty")
-        if not self._scanning:
-            self.title.set_subtitle(ngettext("{n} album", "{n} albums", len(albums)).format(
-                n=format_number(len(albums))) if albums else "")
+        self.spinner.set_tooltip_text(ngettext("{n} album", "{n} albums", len(albums)).format(
+            n=format_number(len(albums))))
+        self.home.refresh()
 
     def rescan(self):
         if self._scanning:
@@ -172,7 +192,7 @@ class LinerWindow(Adw.ApplicationWindow):
         self._scanning = True
         self._cancel.clear()
         self.spinner.set_visible(True)
-        self.title.set_subtitle(_("Bibliotheek bijwerken…"))
+        self.spinner.set_tooltip_text(_("Bibliotheek bijwerken…"))
 
         def progress(state):
             GLib.idle_add(self._show_progress, state)
@@ -197,13 +217,35 @@ class LinerWindow(Adw.ApplicationWindow):
         kind, _source, n = state
         if self._scanning:
             text = (_("Jellyfin: {n} nummers") if kind == "jellyfin" else _("Mappen: {n} bestanden"))
-            self.title.set_subtitle(text.format(n=format_number(n)))
+            self.spinner.set_tooltip_text(text.format(n=format_number(n)))
         return GLib.SOURCE_REMOVE
 
     # ------------------------------------------------------------- navigatie
 
     def open_album(self, album):
         self.nav.push(AlbumPage(self, album))
+
+    def play_album(self, album, shuffle=False):
+        tracks = self.app.library.album_tracks(album["album_key"])
+        if shuffle:
+            random.shuffle(tracks)
+        self.player.play_tracks(tracks, 0)
+
+    # ---------------------------------------------------------- luisteren
+
+    def _on_track_changed(self, _player):
+        self._counted = False
+
+    def _on_position(self, _player, position, duration):
+        """Een nummer telt als beluisterd na de helft (of na 4 minuten), net als bij scrobbelen."""
+        track = self.player.current
+        if self._counted or not track or duration < 20 or position < min(duration / 2, 240):
+            return
+        self._counted = True
+        self.app.library.record_play(track["id"], time.time())
+        if track["source"] == "jellyfin" and self.app.jellyfin:
+            run_async(self.app.jellyfin.mark_played, track["ref"], on_error=lambda _e: None)
+        self.home.refresh()
 
     def open_checks(self):
         from .mbview import ChecksPage

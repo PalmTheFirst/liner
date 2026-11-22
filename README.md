@@ -15,8 +15,18 @@ Fedora GNOME als Flatpak; een Windows-versie en een Android-app zijn voorzien (z
   - **Jellyfin**: inloggen op je server (10.9 of nieuwer); het originele bestand wordt gestreamd,
     zonder transcoderen. Het wachtwoord wordt niet bewaard, alleen het toegangstoken.
   - Staat een album in beide bronnen, dan zie je het één keer en gaat het lokale bestand voor.
+- **Startpagina** (tab *Start*):
+  - *Verder luisteren* met het laatst beluisterde album (of *Probeer eens* als je nog niets luisterde)
+  - *Meest beluisterd*, *Recent beluisterd*, *Nieuw toegevoegd*, *Lang niet gehoord* (albums die je vaak
+    luisterde maar al 45 dagen niet) en *Nog nooit beluisterd* (elke dag een andere selectie)
+  - *Ontdekken*: artiesten die lijken op wat jij veel luistert (Deezer en ListenBrainz), met hun albums
+    en links naar Deezer en Bandcamp; uit te zetten in Voorkeuren
+  - luistergegevens: bij Jellyfin van de server (en wat je in Liner luistert telt daar ook mee), bij
+    mappen houdt Liner ze zelf bij; een nummer telt na de helft of na 4 minuten
+- Uiterlijk dat van de hoes komt: wazige hoes achter de kop van de startpagina en albumpagina's en
+  in de afspeelbalk, en knoppen en balken in de kleur van de hoes
 - Albumoverzicht met hoezen en zoeken (Ctrl+F); albumpagina met nummers en kwaliteit
-  (bijv. *FLAC · 24-bit · 96 kHz*)
+  (bijv. *FLAC · 24-bit · 96 kHz*) en een markering bij het nummer dat speelt
 - Hoezen: ingebed in het bestand → `cover.jpg`/`folder.jpg` → Jellyfin → online
   (Cover Art Archive, Deezer, iTunes; uit te zetten)
 - Afspelen met wachtrij, naadloos (gapless), willekeurig, spatie = afspelen/pauzeren

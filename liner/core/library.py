@@ -16,6 +16,11 @@ COLUMNS = ("title", "artist", "album", "album_artist", "track_no", "disc_no", "y
            "duration", "codec", "bitrate", "sample_rate", "bit_depth",
            "mb_track", "mb_album", "mb_release_group", "mb_artist",
            "mtime", "size", "art")
+# Luistergegevens: bij Jellyfin komen ze van de server, bij mappen houdt Liner ze zelf bij.
+STATS = ("play_count", "last_played", "added")
+
+FORGOTTEN_AFTER = 45 * 86400   # 'lang niet gehoord' na zoveel seconden
+
 
 def album_key(album, album_artist, artist):
     """Groepeersleutel: albumartiest (of artiest) + albumtitel, zonder hoofdletters."""
@@ -43,6 +48,10 @@ class Library:
             self._db.execute(f"CREATE TABLE IF NOT EXISTS tracks (id INTEGER PRIMARY KEY, source TEXT NOT NULL, "
                              f"ref TEXT NOT NULL, {', '.join(COLUMNS)}, album_key TEXT, UNIQUE (source, ref))")
             self._db.execute("CREATE INDEX IF NOT EXISTS tracks_album ON tracks (album_key)")
+            existing = {r["name"] for r in self._db.execute("PRAGMA table_info(tracks)")}
+            for column in STATS:
+                if column not in existing:
+                    self._db.execute(f"ALTER TABLE tracks ADD COLUMN {column}")
             # Uitkomst van de laatste vergelijking met MusicBrainz per album.
             self._db.execute("CREATE TABLE IF NOT EXISTS checks (album_key TEXT PRIMARY KEY, release_id TEXT, "
                              "confidence INTEGER, different INTEGER, minor INTEGER, missing INTEGER, "
@@ -61,15 +70,22 @@ class Library:
             return {r["ref"]: (r["mtime"], r["size"]) for r in rows}
 
     def upsert(self, source, tracks):
-        """tracks: lijst met dicts die minstens 'ref' bevatten."""
-        names = ("source", "ref", *COLUMNS, "album_key")
+        """tracks: lijst met dicts die minstens 'ref' bevatten.
+
+        Luistergegevens die niet worden meegegeven (None) blijven staan; 'added' wordt alleen
+        de eerste keer gezet.
+        """
+        names = ("source", "ref", *COLUMNS, "album_key", *STATS)
         sql = (f"INSERT INTO tracks ({', '.join(names)}) VALUES ({', '.join('?' * len(names))}) "
                f"ON CONFLICT (source, ref) DO UPDATE SET "
-               + ", ".join(f"{c} = excluded.{c}" for c in (*COLUMNS, "album_key")))
+               + ", ".join(f"{c} = excluded.{c}" for c in (*COLUMNS, "album_key"))
+               + ", play_count = COALESCE(excluded.play_count, play_count)"
+               + ", last_played = COALESCE(excluded.last_played, last_played)"
+               + ", added = COALESCE(added, excluded.added)")
         rows = []
         for t in tracks:
             key = album_key(t.get("album"), t.get("album_artist"), t.get("artist"))
-            rows.append((source, t["ref"], *(t.get(c) for c in COLUMNS), key))
+            rows.append((source, t["ref"], *(t.get(c) for c in COLUMNS), key, *(t.get(c) for c in STATS)))
         with self._lock, self._db:
             self._db.executemany(sql, rows)
 
@@ -110,7 +126,10 @@ class Library:
                    MIN(CASE WHEN source = 'folder' THEN ref END) AS first_file,
                    MAX(CASE WHEN source = 'jellyfin' THEN art END) AS jellyfin_art,
                    MAX(mb_release_group) AS mb_release_group,
-                   MAX(mb_album) AS mb_album
+                   MAX(mb_album) AS mb_album,
+                   MAX(added) AS added,
+                   COALESCE(SUM(play_count), 0) AS plays,
+                   MAX(last_played) AS last_played
             FROM tracks GROUP BY album_key
         """
         with self._lock:
@@ -158,3 +177,57 @@ class Library:
     def checks(self):
         with self._lock:
             return {r["album_key"]: dict(r) for r in self._db.execute("SELECT * FROM checks")}
+
+    # -------------------------------------------------------------- luisteren
+
+    def track(self, track_id):
+        with self._lock:
+            row = self._db.execute("SELECT * FROM tracks WHERE id = ?", (track_id,)).fetchone()
+        return dict(row) if row else None
+
+    def record_play(self, track_id, when):
+        """Eén keer beluisterd (aangeroepen als een nummer voor een groot deel gespeeld is)."""
+        with self._lock, self._db:
+            self._db.execute("UPDATE tracks SET play_count = COALESCE(play_count, 0) + 1, last_played = ? "
+                             "WHERE id = ?", (when, track_id))
+
+    def top_tracks(self, limit=12):
+        with self._lock:
+            rows = self._db.execute("SELECT * FROM tracks WHERE play_count > 0 "
+                                    "ORDER BY play_count DESC, last_played DESC LIMIT ?", (limit,))
+            return [dict(r) for r in rows]
+
+    def recent_tracks(self, limit=12):
+        with self._lock:
+            rows = self._db.execute("SELECT * FROM tracks WHERE last_played IS NOT NULL "
+                                    "ORDER BY last_played DESC LIMIT ?", (limit,))
+            return [dict(r) for r in rows]
+
+    def top_artists(self, limit=8):
+        """[(naam, MusicBrainz-ID, gewicht)]: meest beluisterd, of anders de meeste nummers."""
+        sql = """
+            SELECT COALESCE(album_artist, artist) AS name, MAX(mb_artist) AS mbid,
+                   COALESCE(SUM(play_count), 0) AS plays, COUNT(*) AS tracks
+            FROM tracks WHERE COALESCE(album_artist, artist) IS NOT NULL
+            GROUP BY lower(COALESCE(album_artist, artist))
+        """
+        with self._lock:
+            rows = [dict(r) for r in self._db.execute(sql)]
+        played = any(r["plays"] for r in rows)
+        rows.sort(key=lambda r: (r["plays"], r["tracks"]) if played else (r["tracks"], 0), reverse=True)
+        return [(r["name"], r["mbid"], r["plays"] if played else r["tracks"]) for r in rows[:limit]]
+
+    def artist_names(self):
+        with self._lock:
+            rows = self._db.execute("SELECT DISTINCT COALESCE(album_artist, artist) FROM tracks")
+            return {r[0] for r in rows if r[0]}
+
+    def home(self, now, limit=16):
+        """Alles voor de startpagina in één keer: {recent, added, forgotten, never}."""
+        albums = [a for a in self.albums() if a["album"]]
+        recent = sorted((a for a in albums if a["last_played"]), key=lambda a: a["last_played"], reverse=True)
+        added = sorted((a for a in albums if a["added"]), key=lambda a: a["added"], reverse=True)
+        forgotten = sorted((a for a in albums if a["last_played"] and now - a["last_played"] > FORGOTTEN_AFTER),
+                           key=lambda a: a["plays"], reverse=True)
+        never = [a for a in albums if not a["plays"]]
+        return {"recent": recent[:limit], "added": added[:limit], "forgotten": forgotten[:limit], "never": never}

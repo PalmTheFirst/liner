@@ -12,6 +12,7 @@ from collections import OrderedDict
 from gi.repository import Gdk, GdkPixbuf, Gio, GLib
 
 from ..core import artwork, http, paths
+from . import look
 from .utils import image_pool, run_async
 
 SIZE = 400
@@ -24,6 +25,7 @@ class Covers:
     def __init__(self, app):
         self.app = app
         self._memory = OrderedDict()
+        self._looks = OrderedDict()
         self._pending = {}
 
     def _path(self, album):
@@ -60,6 +62,52 @@ class Covers:
 
     def forget(self):
         self._memory.clear()
+        self._looks.clear()
+
+    def get_look(self, album, callback):
+        """callback((wazige texture, accent of None)) op de GTK-thread, als er een hoes is."""
+        key = album["album_key"]
+        if key in self._looks:
+            callback(self._looks[key])
+            return
+        waiting = self._pending.setdefault("look:" + key, [])
+        waiting.append(callback)
+        if len(waiting) > 1:
+            return
+
+        def work():
+            path = self._load(dict(album))
+            return look.analyse(path) if path else None
+
+        def done(result):
+            callbacks = self._pending.pop("look:" + key, [])
+            if result:
+                self._looks[key] = result
+                for cb in callbacks:
+                    cb(result)
+
+        run_async(work, on_done=done, on_error=lambda _e: self._pending.pop("look:" + key, None), pool=image_pool)
+
+    def remote(self, url, callback):
+        """Een afbeelding van internet (bijv. een artiestfoto van Deezer) als Gdk.Texture."""
+        if not url:
+            return
+        if url in self._memory:
+            callback(self._memory[url])
+            return
+
+        def work():
+            request = urllib.request.Request(url, headers={"User-Agent": http.user_agent()})
+            with urllib.request.urlopen(request, timeout=15) as response:
+                return Gdk.Texture.new_from_bytes(GLib.Bytes.new(response.read()))
+
+        def done(texture):
+            self._memory[url] = texture
+            while len(self._memory) > MEMORY:
+                self._memory.popitem(last=False)
+            callback(texture)
+
+        run_async(work, on_done=done, on_error=lambda _e: None, pool=image_pool)
 
     # ---------------------------------------------------------- achtergrond
 

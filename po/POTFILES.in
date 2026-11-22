@@ -2,6 +2,7 @@ liner/core/artwork.py
 liner/core/checker.py
 liner/core/compare.py
 liner/core/config.py
+liner/core/discover.py
 liner/core/http.py
 liner/core/__init__.py
 liner/core/library.py
@@ -20,10 +21,13 @@ liner/player.py
 liner/ui/album.py
 liner/ui/application.py
 liner/ui/covers.py
+liner/ui/home.py
 liner/ui/__init__.py
+liner/ui/look.py
 liner/ui/mbview.py
 liner/ui/playerbar.py
 liner/ui/preferences.py
 liner/ui/sources.py
 liner/ui/utils.py
+liner/ui/widgets.py
 liner/ui/window.py

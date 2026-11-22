@@ -39,6 +39,7 @@ def _read(path, stat):
         return None
     track["ref"] = path
     track["mtime"], track["size"] = stat
+    track["added"] = stat[0]   # alleen gebruikt bij de eerste keer (zie Library.upsert)
     return track
 
 
