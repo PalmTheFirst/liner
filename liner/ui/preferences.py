@@ -1,0 +1,101 @@
+from gi.repository import Adw, GLib, Gtk
+
+from ..i18n import LANGUAGES, _
+from .sources import choose_folders, open_jellyfin_login, unlink_jellyfin
+
+
+class PreferencesDialog(Adw.PreferencesDialog):
+    def __init__(self, app):
+        super().__init__(title=_("Voorkeuren"))
+        self.app = app
+
+        page = Adw.PreferencesPage(title=_("Bibliotheek"), icon_name="folder-music-symbolic")
+        self.add(page)
+
+        add = Gtk.Button(icon_name="list-add-symbolic", tooltip_text=_("Mappen toevoegen"),
+                         css_classes=["flat"], valign=Gtk.Align.CENTER)
+        add.connect("clicked", lambda *_: choose_folders(self.get_root(), app, self._refresh))
+        self.folders = Adw.PreferencesGroup(
+            title=_("Mappen"),
+            description=_("Muziek uit deze mappen komt in je bibliotheek. Een netwerkschijf moet "
+                          "aangekoppeld zijn; is hij even weg, dan blijft je bibliotheek staan."),
+            header_suffix=add)
+        page.add(self.folders)
+
+        self.jellyfin = Adw.PreferencesGroup(title="Jellyfin")
+        page.add(self.jellyfin)
+
+        online = Adw.PreferencesGroup(
+            title=_("Online"),
+            description=_("Liner stuurt alleen album- en artiestnamen of MusicBrainz-ID's, nooit je bestanden."))
+        artwork = Adw.SwitchRow(title=_("Ontbrekende hoezen online zoeken"),
+                                subtitle="Cover Art Archive, Deezer, iTunes",
+                                active=app.config.get("online_artwork", True))
+        artwork.connect("notify::active", self._on_artwork)
+        online.add(artwork)
+        page.add(online)
+
+        general = Adw.PreferencesGroup(title=_("Algemeen"))
+        names = [_("Systeemtaal")] + [name for _code, name in LANGUAGES]
+        codes = [""] + [code for code, _name in LANGUAGES]
+        language = Adw.ComboRow(title=_("Taal"), subtitle=_("Werkt na herstarten"),
+                                model=Gtk.StringList.new(names))
+        current = app.config.get("language", "")
+        language.set_selected(codes.index(current) if current in codes else 0)
+        language.connect("notify::selected", lambda row, _p: self._set_language(codes[row.get_selected()]))
+        general.add(language)
+        page.add(general)
+
+        self._rows = []
+        self._refresh()
+
+    def _refresh(self):
+        for group, row in self._rows:
+            group.remove(row)
+        self._rows = []
+
+        folders = self.app.config.folders
+        if not folders:
+            self._add(self.folders, Adw.ActionRow(title=_("Nog geen mappen"), css_classes=["dim-label"]))
+        for folder in folders:
+            row = Adw.ActionRow(title=GLib.markup_escape_text(folder))
+            row.add_prefix(Gtk.Image(icon_name="folder-symbolic"))
+            remove = Gtk.Button(icon_name="user-trash-symbolic", tooltip_text=_("Map verwijderen"),
+                                css_classes=["flat"], valign=Gtk.Align.CENTER)
+            remove.connect("clicked", lambda _b, f=folder: self._remove_folder(f))
+            row.add_suffix(remove)
+            self._add(self.folders, row)
+
+        info = self.app.config.get("jellyfin")
+        if info:
+            row = Adw.ActionRow(title=GLib.markup_escape_text(info.get("server_name") or info["server"]),
+                                subtitle=GLib.markup_escape_text(_("Ingelogd als {user}").format(user=info["user"])))
+            unlink = Gtk.Button(label=_("Ontkoppelen"), valign=Gtk.Align.CENTER, css_classes=["destructive-action"])
+            unlink.connect("clicked", lambda *_: (unlink_jellyfin(self.app), self._refresh()))
+            row.add_suffix(unlink)
+        else:
+            row = Adw.ActionRow(title=_("Niet gekoppeld"),
+                                subtitle=_("Speel muziek van je Jellyfin-server af"))
+            link = Gtk.Button(label=_("Koppelen…"), valign=Gtk.Align.CENTER)
+            link.connect("clicked", lambda *_: open_jellyfin_login(self, self.app, self._refresh))
+            row.add_suffix(link)
+        self._add(self.jellyfin, row)
+
+    def _add(self, group, row):
+        group.add(row)
+        self._rows.append((group, row))
+
+    def _remove_folder(self, folder):
+        self.app.config.remove_folder(folder)
+        self.app.library.remove_under("folder", folder)
+        self.app.covers.forget()
+        self._refresh()
+        self.app.sources_changed()
+
+    def _on_artwork(self, row, _pspec):
+        self.app.config["online_artwork"] = row.get_active()
+        self.app.config.save()
+
+    def _set_language(self, code):
+        self.app.config["language"] = code
+        self.app.config.save()

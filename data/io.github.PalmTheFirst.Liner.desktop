@@ -1,0 +1,15 @@
+[Desktop Entry]
+Name=Liner
+GenericName=Music Player
+GenericName[nl]=Muziekspeler
+Comment=Play your own music library, enriched with information from the web
+Comment[nl]=Speel je eigen muziekbibliotheek af, aangevuld met gegevens van internet
+Exec=liner
+Icon=io.github.PalmTheFirst.Liner
+Terminal=false
+Type=Application
+Categories=AudioVideo;Audio;Player;GTK;GNOME;
+Keywords=music;player;library;jellyfin;flac;album;metadata;
+Keywords[nl]=muziek;speler;bibliotheek;jellyfin;flac;album;metadata;
+StartupNotify=true
+SingleMainWindow=true

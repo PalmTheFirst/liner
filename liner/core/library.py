@@ -1,0 +1,130 @@
+"""De bibliotheek: alle nummers uit alle bronnen in één SQLite-database.
+
+Elk nummer hoort bij een bron ('folder' of 'jellyfin') en heeft binnen die bron een
+verwijzing (ref): het pad van het bestand, of het item-ID op de Jellyfin-server.
+Staat hetzelfde album in meerdere bronnen, dan toont Liner het één keer; bij dubbele
+nummers gaat het lokale bestand voor.
+"""
+
+import os
+import sqlite3
+import threading
+
+from . import paths
+
+COLUMNS = ("title", "artist", "album", "album_artist", "track_no", "disc_no", "year", "genre",
+           "duration", "codec", "bitrate", "sample_rate", "bit_depth",
+           "mb_track", "mb_album", "mb_release_group", "mb_artist",
+           "mtime", "size", "art")
+
+def album_key(album, album_artist, artist):
+    """Groepeersleutel: albumartiest (of artiest) + albumtitel, zonder hoofdletters."""
+    who = (album_artist or artist or "").strip().casefold()
+    return f"{who}\x1f{(album or '').strip().casefold()}"
+
+
+def _sort_text(text):
+    text = (text or "").strip().casefold()
+    for prefix in ("the ", "de ", "het "):
+        if text.startswith(prefix):
+            return text[len(prefix):]
+    return text
+
+
+class Library:
+    def __init__(self, path=None):
+        self.path = path or os.path.join(paths.data_dir(), "library.db")
+        os.makedirs(os.path.dirname(self.path), exist_ok=True)
+        self._lock = threading.RLock()
+        self._db = sqlite3.connect(self.path, check_same_thread=False)
+        self._db.row_factory = sqlite3.Row
+        with self._lock, self._db:
+            self._db.execute("PRAGMA journal_mode=WAL")
+            self._db.execute(f"CREATE TABLE IF NOT EXISTS tracks (id INTEGER PRIMARY KEY, source TEXT NOT NULL, "
+                             f"ref TEXT NOT NULL, {', '.join(COLUMNS)}, album_key TEXT, UNIQUE (source, ref))")
+            self._db.execute("CREATE INDEX IF NOT EXISTS tracks_album ON tracks (album_key)")
+
+    def close(self):
+        with self._lock:
+            self._db.close()
+
+    # ---------------------------------------------------------------- schrijven
+
+    def known(self, source):
+        """{ref: (mtime, size)} voor een bron; om ongewijzigde bestanden over te slaan."""
+        with self._lock:
+            rows = self._db.execute("SELECT ref, mtime, size FROM tracks WHERE source = ?", (source,))
+            return {r["ref"]: (r["mtime"], r["size"]) for r in rows}
+
+    def upsert(self, source, tracks):
+        """tracks: lijst met dicts die minstens 'ref' bevatten."""
+        names = ("source", "ref", *COLUMNS, "album_key")
+        sql = (f"INSERT INTO tracks ({', '.join(names)}) VALUES ({', '.join('?' * len(names))}) "
+               f"ON CONFLICT (source, ref) DO UPDATE SET "
+               + ", ".join(f"{c} = excluded.{c}" for c in (*COLUMNS, "album_key")))
+        rows = []
+        for t in tracks:
+            key = album_key(t.get("album"), t.get("album_artist"), t.get("artist"))
+            rows.append((source, t["ref"], *(t.get(c) for c in COLUMNS), key))
+        with self._lock, self._db:
+            self._db.executemany(sql, rows)
+
+    def remove(self, source, refs):
+        refs = list(refs)
+        with self._lock, self._db:
+            for i in range(0, len(refs), 500):
+                chunk = refs[i:i + 500]
+                self._db.execute(f"DELETE FROM tracks WHERE source = ? AND ref IN ({', '.join('?' * len(chunk))})",
+                                 (source, *chunk))
+
+    def remove_under(self, source, prefix):
+        """Alle nummers van een bron onder een map (als de gebruiker een map verwijdert)."""
+        prefix = prefix.rstrip("/\\")
+        with self._lock, self._db:
+            self._db.execute("DELETE FROM tracks WHERE source = ? AND (ref = ? OR substr(ref, 1, ?) IN (?, ?))",
+                             (source, prefix, len(prefix) + 1, prefix + "/", prefix + "\\"))
+
+    def clear_source(self, source):
+        with self._lock, self._db:
+            self._db.execute("DELETE FROM tracks WHERE source = ?", (source,))
+
+    # ------------------------------------------------------------------- lezen
+
+    def count(self):
+        with self._lock:
+            return self._db.execute("SELECT COUNT(*) FROM tracks").fetchone()[0]
+
+    def albums(self):
+        """Eén dict per album, gesorteerd op artiest en jaar."""
+        sql = """
+            SELECT album_key,
+                   MAX(album) AS album,
+                   COALESCE(MAX(album_artist), MAX(artist)) AS artist,
+                   MIN(year) AS year,
+                   COUNT(*) AS tracks,
+                   GROUP_CONCAT(DISTINCT source) AS sources,
+                   MIN(CASE WHEN source = 'folder' THEN ref END) AS first_file,
+                   MAX(CASE WHEN source = 'jellyfin' THEN art END) AS jellyfin_art,
+                   MAX(mb_release_group) AS mb_release_group,
+                   MAX(mb_album) AS mb_album
+            FROM tracks GROUP BY album_key
+        """
+        with self._lock:
+            albums = [dict(r) for r in self._db.execute(sql)]
+        albums.sort(key=lambda a: (not a["album"], _sort_text(a["artist"]), a["year"] or 0, _sort_text(a["album"])))
+        return albums
+
+    def album_tracks(self, key):
+        with self._lock:
+            rows = [dict(r) for r in self._db.execute("SELECT * FROM tracks WHERE album_key = ?", (key,))]
+        # Dubbelen (zelfde schijf, nummer en titel) maar één keer; lokaal gaat voor.
+        rows.sort(key=lambda t: t["source"] != "folder")
+        seen, unique = set(), []
+        for t in rows:
+            ident = (t["disc_no"] or 1, t["track_no"], (t["title"] or "").casefold())
+            if ident in seen:
+                continue
+            seen.add(ident)
+            unique.append(t)
+        unique.sort(key=lambda t: (t["disc_no"] or 1, t["track_no"] or 10_000, _sort_text(t["title"])))
+        return unique

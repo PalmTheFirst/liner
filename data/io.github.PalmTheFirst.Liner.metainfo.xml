@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.PalmTheFirst.Liner</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Liner</name>
+  <summary>Play your own music library, enriched from the web</summary>
+  <summary xml:lang="nl">Speel je eigen muziek, aangevuld met gegevens van internet</summary>
+  <description>
+    <p>
+      Liner plays the music in your own folders (also on a network drive) or on your
+      Jellyfin server, and fills in what is missing with information from the web.
+    </p>
+    <p xml:lang="nl">
+      Liner speelt de muziek in je eigen mappen (ook op een netwerkschijf) of op je
+      Jellyfin-server af en vult aan wat ontbreekt met gegevens van internet.
+    </p>
+    <ul>
+      <li>Choose one or more music folders, or link Jellyfin</li>
+      <li xml:lang="nl">Kies één of meer muziekmappen, of koppel Jellyfin</li>
+      <li>Missing album covers are looked up online</li>
+      <li xml:lang="nl">Ontbrekende albumhoezen worden online opgezocht</li>
+      <li>Gapless playback</li>
+      <li xml:lang="nl">Naadloos afspelen</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">io.github.PalmTheFirst.Liner.desktop</launchable>
+  <url type="homepage">https://github.com/PalmTheFirst/liner</url>
+  <url type="bugtracker">https://github.com/PalmTheFirst/liner/issues</url>
+  <developer id="io.github.palmthefirst">
+    <name>PalmTheFirst</name>
+  </developer>
+  <content_rating type="oars-1.1"/>
+  <requires>
+    <display_length compare="ge">360</display_length>
+  </requires>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+  <branding>
+    <color type="primary" scheme_preference="light">#f6d5a8</color>
+    <color type="primary" scheme_preference="dark">#5c3a1e</color>
+  </branding>
+  <releases>
+    <release version="0.1.0" date="2026-11-22">
+      <description>
+        <p>First version.</p>
+      </description>
+    </release>
+  </releases>
+</component>

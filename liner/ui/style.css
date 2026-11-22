@@ -1,0 +1,20 @@
+.album-grid {
+  padding: 18px;
+}
+
+.album-grid > child {
+  padding: 8px;
+  border-radius: 12px;
+}
+
+.album-tile {
+  min-width: 170px;
+}
+
+.cover {
+  border-radius: 8px;
+}
+
+.player-bar {
+  min-height: 56px;
+}
