@@ -3,6 +3,7 @@ import random
 from gi.repository import Adw, GLib, Gtk, Pango
 
 from ..i18n import _, join_and, ngettext
+from .mbview import MusicBrainzSection
 from .utils import format_time, quality
 
 
@@ -26,6 +27,7 @@ class AlbumPage(Adw.NavigationPage):
         for index, track in enumerate(self.tracks):
             tracks.append(self._track_row(index, track, multi_disc))
         content.append(tracks)
+        content.append(MusicBrainzSection(window, album))
 
         view.set_content(Gtk.ScrolledWindow(child=Adw.Clamp(maximum_size=860, child=content), vexpand=True,
                                             hscrollbar_policy=Gtk.PolicyType.NEVER))
@@ -85,7 +87,7 @@ class AlbumPage(Adw.NavigationPage):
         row.connect("activated", lambda *_: self.window.player.play_tracks(self.tracks, index))
         return row
 
-    def _shuffle(self, *_):
+    def _shuffle(self, *_args):
         tracks = list(self.tracks)
         random.shuffle(tracks)
         self.window.player.play_tracks(tracks, 0)

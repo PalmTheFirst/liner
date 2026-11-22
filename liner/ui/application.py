@@ -72,7 +72,7 @@ class LinerApplication(Adw.Application):
         self.jellyfin = JellyfinClient.from_config(self.config)
         self._window_call("rescan")
 
-    def _on_about(self, *_):
+    def _on_about(self, *_args):
         Adw.AboutDialog(
             application_name=APP_NAME,
             application_icon=APP_ID,
@@ -82,7 +82,7 @@ class LinerApplication(Adw.Application):
             license_type=Gtk.License.GPL_3_0,
         ).present(self.props.active_window)
 
-    def _on_preferences(self, *_):
+    def _on_preferences(self, *_args):
         from .preferences import PreferencesDialog
 
         PreferencesDialog(self).present(self.props.active_window)

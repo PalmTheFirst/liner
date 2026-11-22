@@ -21,12 +21,23 @@ Fedora GNOME als Flatpak; een Windows-versie en een Android-app zijn voorzien (z
   (Cover Art Archive, Deezer, iTunes; uit te zetten)
 - Afspelen met wachtrij, naadloos (gapless), willekeurig, spatie = afspelen/pauzeren
 - Bibliotheek bijwerken: Ctrl+R of F5 (gebeurt ook bij het opstarten)
+- **Vergelijken met MusicBrainz** (alleen bekijken; er wordt niets aangepast):
+  - op elke albumpagina: welke release het is (met link naar musicbrainz.org), hoe zeker Liner is,
+    en waar jouw tags afwijken: titels, tracknummers, artiest, albumtitel, jaar van eerste uitgave
+  - ontbrekende nummers, en nummers die niet op de release staan (bonusnummers, andere versie)
+  - verschillen die alleen schrijfwijze zijn (hoofdletters, ’ of ', “feat.” in de titel in plaats van
+    bij de artiest) staan apart, zodat de echte verschillen opvallen
+  - verkeerde versie gekozen? Via ⋮ kies je zelf een andere release; Liner onthoudt dat
+  - pagina **Controle** (knop linksboven): alle albums met hun status, en *Alles controleren*
+  - albums zonder MusicBrainz-ID worden gezocht op titel en artiest, ook bij afwijkende namen
+    ("ACDC" ↔ "AC/DC", "[Disc 1]", "(50th Anniversary)", "b/w"), en gekozen op basis van welke
+    release qua titels, volgorde en duur van de nummers het best past
 
 ## Plannen
 
-1. **Vergelijken met MusicBrainz**: nummers herkennen (via bestaande MusicBrainz-ID's, anders
-   een audio-fingerprint met Chromaprint/AcoustID) en per album laten zien waar jouw tags afwijken
-   en welke nummers ontbreken; jij kiest welke correcties worden overgenomen.
+1. **Correcties overnemen** uit de vergelijking: per verschil of per album, in de bestanden zelf
+   (mutagen) of op de Jellyfin-server (vereist een beheerdersaccount). Daarna: nummers met
+   rommelige tags herkennen via een audio-fingerprint (Chromaprint/AcoustID).
 2. Songteksten die meelopen (LRCLIB) en achtergrond van Wikipedia; de code hiervoor komt uit Gelei.
 3. Artiestenpagina's, afspeellijsten, MPRIS (mediatoetsen en GNOME-mediaregeling).
 4. Windows-versie.
@@ -78,6 +89,7 @@ netwerkschijf werkt als hij is aangekoppeld, via *Bestanden → Andere locaties*
 ## Privacy
 
 Online gaan alleen album- en artiestnamen of MusicBrainz-ID's naar buiten, nooit bestandspaden.
+MusicBrainz krijgt maximaal één verzoek per seconde, zoals de site vraagt.
 Antwoorden worden 30 dagen bewaard in `~/.cache/liner/web`.
 
 ## Licentie

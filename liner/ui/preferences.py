@@ -33,6 +33,11 @@ class PreferencesDialog(Adw.PreferencesDialog):
                                 active=app.config.get("online_artwork", True))
         artwork.connect("notify::active", self._on_artwork)
         online.add(artwork)
+        mb = Adw.SwitchRow(title=_("Albums vergelijken met MusicBrainz"),
+                           subtitle=_("Automatisch bij het openen van een album"),
+                           active=app.config.get("musicbrainz", True))
+        mb.connect("notify::active", lambda row, _p: self._set("musicbrainz", row.get_active()))
+        online.add(mb)
         page.add(online)
 
         general = Adw.PreferencesGroup(title=_("Algemeen"))
@@ -93,7 +98,10 @@ class PreferencesDialog(Adw.PreferencesDialog):
         self.app.sources_changed()
 
     def _on_artwork(self, row, _pspec):
-        self.app.config["online_artwork"] = row.get_active()
+        self._set("online_artwork", row.get_active())
+
+    def _set(self, key, value):
+        self.app.config[key] = value
         self.app.config.save()
 
     def _set_language(self, code):

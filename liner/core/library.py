@@ -33,7 +33,7 @@ def _sort_text(text):
 
 class Library:
     def __init__(self, path=None):
-        self.path = path or os.path.join(paths.data_dir(), "library.db")
+        self.path = os.path.abspath(path or os.path.join(paths.data_dir(), "library.db"))
         os.makedirs(os.path.dirname(self.path), exist_ok=True)
         self._lock = threading.RLock()
         self._db = sqlite3.connect(self.path, check_same_thread=False)
@@ -43,6 +43,10 @@ class Library:
             self._db.execute(f"CREATE TABLE IF NOT EXISTS tracks (id INTEGER PRIMARY KEY, source TEXT NOT NULL, "
                              f"ref TEXT NOT NULL, {', '.join(COLUMNS)}, album_key TEXT, UNIQUE (source, ref))")
             self._db.execute("CREATE INDEX IF NOT EXISTS tracks_album ON tracks (album_key)")
+            # Uitkomst van de laatste vergelijking met MusicBrainz per album.
+            self._db.execute("CREATE TABLE IF NOT EXISTS checks (album_key TEXT PRIMARY KEY, release_id TEXT, "
+                             "confidence INTEGER, different INTEGER, minor INTEGER, missing INTEGER, "
+                             "chosen TEXT, checked REAL)")
 
     def close(self):
         with self._lock:
@@ -128,3 +132,29 @@ class Library:
             unique.append(t)
         unique.sort(key=lambda t: (t["disc_no"] or 1, t["track_no"] or 10_000, _sort_text(t["title"])))
         return unique
+
+    # -------------------------------------------------------------- controles
+
+    def save_check(self, key, release_id, confidence, different, minor, missing, checked):
+        with self._lock, self._db:
+            self._db.execute(
+                "INSERT INTO checks (album_key, release_id, confidence, different, minor, missing, checked) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT (album_key) DO UPDATE SET release_id = excluded.release_id, "
+                "confidence = excluded.confidence, different = excluded.different, minor = excluded.minor, "
+                "missing = excluded.missing, checked = excluded.checked",
+                (key, release_id, confidence, different, minor, missing, checked))
+
+    def choose_release(self, key, release_id):
+        """De gebruiker kiest zelf de juiste release (None = weer automatisch)."""
+        with self._lock, self._db:
+            self._db.execute("INSERT INTO checks (album_key, chosen) VALUES (?, ?) "
+                             "ON CONFLICT (album_key) DO UPDATE SET chosen = excluded.chosen", (key, release_id))
+
+    def check(self, key):
+        with self._lock:
+            row = self._db.execute("SELECT * FROM checks WHERE album_key = ?", (key,)).fetchone()
+        return dict(row) if row else None
+
+    def checks(self):
+        with self._lock:
+            return {r["album_key"]: dict(r) for r in self._db.execute("SELECT * FROM checks")}

@@ -1,8 +1,11 @@
 liner/core/artwork.py
+liner/core/checker.py
+liner/core/compare.py
 liner/core/config.py
 liner/core/http.py
 liner/core/__init__.py
 liner/core/library.py
+liner/core/musicbrainz.py
 liner/core/paths.py
 liner/core/scanner.py
 liner/core/sources/folder.py
@@ -18,6 +21,7 @@ liner/ui/album.py
 liner/ui/application.py
 liner/ui/covers.py
 liner/ui/__init__.py
+liner/ui/mbview.py
 liner/ui/playerbar.py
 liner/ui/preferences.py
 liner/ui/sources.py

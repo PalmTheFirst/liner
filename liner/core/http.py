@@ -20,7 +20,7 @@ from . import paths
 PROJECT_URL = ""
 
 MIN_INTERVAL = 0.6   # seconden tussen verzoeken naar dezelfde host
-HOST_INTERVAL = {"musicbrainz.org": 1.1}  # MusicBrainz: maximaal één verzoek per seconde
+HOST_INTERVAL = {"musicbrainz.org": 1.2}  # MusicBrainz: maximaal één verzoek per seconde
 CACHE_DIR = paths.cache_dir("web")
 CACHE_TTL = 30 * 86400
 MISS_TTL = 7 * 86400
@@ -49,27 +49,34 @@ def _host_lock(host):
         return _host_locks.setdefault(host, threading.Lock())
 
 
-def _throttled(host, request, timeout):
-    with _host_lock(host):
-        now = time.monotonic()
-        if _blocked_until.get(host, 0) > now:
-            raise RateLimited(int(_blocked_until[host] - now) + 1)
-        wait = _last_request.get(host, 0) + HOST_INTERVAL.get(host, MIN_INTERVAL) - now
-        if wait > 0:
-            time.sleep(wait)
-        _last_request[host] = time.monotonic()
-        try:
-            with urllib.request.urlopen(request, timeout=timeout) as response:
-                return response.read(), response.headers.get("Content-Type", "")
-        except urllib.error.HTTPError as e:
-            if e.code in (429, 503) and e.headers.get("Retry-After"):
+MAX_WAIT = 15  # korter dan dit wachten we gewoon af (in een achtergrondthread)
+
+
+def _throttled(host, request, timeout, attempts=5):
+    for attempt in range(attempts):
+        with _host_lock(host):
+            now = time.monotonic()
+            blocked = _blocked_until.get(host, 0) - now
+            if blocked > MAX_WAIT:
+                raise RateLimited(int(blocked) + 1)
+            wait = max(blocked, _last_request.get(host, 0) + HOST_INTERVAL.get(host, MIN_INTERVAL) - now)
+            if wait > 0:
+                time.sleep(wait)
+            _last_request[host] = time.monotonic()
+            try:
+                with urllib.request.urlopen(request, timeout=timeout) as response:
+                    return response.read(), response.headers.get("Content-Type", "")
+            except urllib.error.HTTPError as e:
+                if e.code not in (429, 503):
+                    raise
                 try:
-                    retry = int(e.headers.get("Retry-After"))
+                    retry = int(e.headers.get("Retry-After") or 2)
                 except ValueError:
                     retry = 30
                 _blocked_until[host] = time.monotonic() + retry
-                raise RateLimited(retry) from None
-            raise
+                if retry > MAX_WAIT or attempt == attempts - 1:
+                    raise RateLimited(retry) from None
+    raise RateLimited(MAX_WAIT)
 
 
 def get_json(url, params=None, timeout=12):

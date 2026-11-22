@@ -24,6 +24,8 @@ class LinerWindow(Adw.ApplicationWindow):
         self.app = app
         self._scanning = False
         self._cancel = threading.Event()
+        self.checks_cancel = threading.Event()
+        self._checks_page = None
 
         self.player = Player(self._uri_for)
         self.player.connect("error", lambda _p, msg: self.toast(_("Kan niet afspelen: {msg}").format(msg=msg)))
@@ -57,6 +59,10 @@ class LinerWindow(Adw.ApplicationWindow):
         header.pack_start(self.search_button)
         self.spinner = Adw.Spinner(visible=False, tooltip_text=_("Bibliotheek wordt bijgewerkt"))
         header.pack_start(self.spinner)
+        checks = Gtk.Button(icon_name="checkbox-checked-symbolic",
+                            tooltip_text=_("Controle: vergelijken met MusicBrainz"))
+        checks.connect("clicked", lambda *_: self.open_checks())
+        header.pack_start(checks)
 
         menu = Gio.Menu()
         section = Gio.Menu()
@@ -199,6 +205,14 @@ class LinerWindow(Adw.ApplicationWindow):
     def open_album(self, album):
         self.nav.push(AlbumPage(self, album))
 
+    def open_checks(self):
+        from .mbview import ChecksPage
+
+        if self._checks_page is None:
+            self._checks_page = ChecksPage(self)
+        if self.nav.find_page("checks") is None:
+            self.nav.push(self._checks_page)
+
     def toast(self, text):
         self.toasts.add_toast(Adw.Toast(title=GLib.markup_escape_text(text), timeout=4))
 
@@ -220,4 +234,5 @@ class LinerWindow(Adw.ApplicationWindow):
 
     def cleanup(self):
         self._cancel.set()
+        self.checks_cancel.set()
         self.player.shutdown()
