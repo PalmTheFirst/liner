@@ -1,88 +1,95 @@
 # Liner
 
-Een muziekspeler voor GNOME die je eigen muziekbibliotheek afspeelt en aanvult met gegevens van
-internet. De naam komt van *liner notes*, het boekje met achtergrondinformatie in een albumhoes.
+A music player for GNOME that plays your own music library and enriches it with information from
+the web. The name comes from *liner notes*, the booklet with background information inside an
+album sleeve.
 
-Gebouwd met GTK 4, libadwaita en GStreamer, net als [Gelei](../gelei). Voorlopig gericht op
-Fedora GNOME als Flatpak; een Windows-versie en een Android-app zijn voorzien (zie *Opzet*).
+Built with GTK 4, libadwaita and GStreamer. For now it targets Fedora GNOME as a Flatpak; a Windows
+version and an Android app are planned (see *Architecture*).
 
-## Wat het nu kan
+Available in English and Dutch.
 
-- **Bronnen** (Voorkeuren → Bibliotheek), los of samen:
-  - **Mappen**: kies één of meer mappen, ook op een netwerkschijf. Alleen nieuwe of gewijzigde
-    bestanden worden opnieuw gelezen. Is de schijf even niet aangekoppeld, dan blijft je
-    bibliotheek staan en wordt hij bij de volgende scan bijgewerkt.
-  - **Jellyfin**: inloggen op je server (10.9 of nieuwer); het originele bestand wordt gestreamd,
-    zonder transcoderen. Het wachtwoord wordt niet bewaard, alleen het toegangstoken.
-  - Staat een album in beide bronnen, dan zie je het één keer en gaat het lokale bestand voor.
-- **Startpagina** (tab *Start*):
-  - *Verder luisteren* met het laatst beluisterde album (of *Probeer eens* als je nog niets luisterde)
-  - *Meest beluisterd*, *Recent beluisterd*, *Nieuw toegevoegd*, *Lang niet gehoord* (albums die je vaak
-    luisterde maar al 45 dagen niet) en *Nog nooit beluisterd* (elke dag een andere selectie)
-  - *Ontdekken*: artiesten die lijken op wat jij veel luistert (Deezer en ListenBrainz), met hun albums
-    en links naar Deezer en Bandcamp; uit te zetten in Voorkeuren
-  - luistergegevens: bij Jellyfin van de server (en wat je in Liner luistert telt daar ook mee), bij
-    mappen houdt Liner ze zelf bij; een nummer telt na de helft of na 4 minuten
-- Uiterlijk dat van de hoes komt: wazige hoes achter de kop van de startpagina en albumpagina's en
-  in de afspeelbalk, en knoppen en balken in de kleur van de hoes
-- Albumoverzicht met hoezen en zoeken (Ctrl+F); albumpagina met nummers en kwaliteit
-  (bijv. *FLAC · 24-bit · 96 kHz*) en een markering bij het nummer dat speelt
-- Hoezen: ingebed in het bestand → `cover.jpg`/`folder.jpg` → Jellyfin → online
-  (Cover Art Archive, Deezer, iTunes; uit te zetten)
-- **Afspeelbalk** zoals in Gelei: links groot de hoes, titel, artiest, album en kwaliteit (*Hi-Res*,
-  *Lossless*); in het midden de bediening met tijdlijn; rechts volume, songtekst en het paneel
-- **Speelt nu-paneel** rechts (Ctrl+P): grote hoes, artiest en album (klikbaar), bediening met
-  willekeurig en herhalen, volume en de wachtrij
-- **Meelopende songteksten** (Ctrl+L): de actieve regel licht op en scrolt mee, klik op een regel om
-  erheen te springen. Bronnen: een `.lrc`-bestand naast het nummer, de tekst in het bestand zelf,
-  je Jellyfin-server, of online via [LRCLIB](https://lrclib.net)
-- **Artiestenpagina's** (tab *Artiesten*, of klik op een artiestnaam): foto (van Jellyfin of Deezer)
-  als wazige achtergrond, populaire nummers, albums en *Lijkt op* (eerst artiesten uit je eigen
-  bibliotheek, daarna nieuwe tips)
-- Afspelen met wachtrij, naadloos (gapless), willekeurig, herhalen; spatie = afspelen/pauzeren
-- Bibliotheek bijwerken: Ctrl+R of F5 (gebeurt ook bij het opstarten)
-- **Vergelijken met MusicBrainz** (alleen bekijken; er wordt niets aangepast):
-  - op elke albumpagina: welke release het is (met link naar musicbrainz.org), hoe zeker Liner is,
-    en waar jouw tags afwijken: titels, tracknummers, artiest, albumtitel, jaar van eerste uitgave
-  - ontbrekende nummers, en nummers die niet op de release staan (bonusnummers, andere versie)
-  - verschillen die alleen schrijfwijze zijn (hoofdletters, ’ of ', “feat.” in de titel in plaats van
-    bij de artiest) staan apart, zodat de echte verschillen opvallen
-  - verkeerde versie gekozen? Via ⋮ kies je zelf een andere release; Liner onthoudt dat
-  - pagina **Controle** (knop linksboven): alle albums met hun status, en *Alles controleren*
-  - albums zonder MusicBrainz-ID worden gezocht op titel en artiest, ook bij afwijkende namen
-    ("ACDC" ↔ "AC/DC", "[Disc 1]", "(50th Anniversary)", "b/w"), en gekozen op basis van welke
-    release qua titels, volgorde en duur van de nummers het best past
+## Features
 
-## Plannen
+- **Sources** (Preferences → Library), separately or combined:
+  - **Folders**: choose one or more folders, also on a network drive. Only new or changed files are
+    read again. If the drive is briefly unmounted, your library stays intact and is updated on the
+    next scan.
+  - **Jellyfin**: sign in to your server (10.9 or newer); the original file is streamed, without
+    transcoding. Your password is never stored, only the access token.
+  - If an album is in both sources, you see it once and the local file takes precedence.
+- **Home page** (*Home* tab):
+  - *Continue listening* with the album you played last (or *Try this* if you have not played
+    anything yet)
+  - *Most played*, *Recently played*, *Recently added*, *Not heard in a while* (albums you played a
+    lot but not in the last 45 days) and *Never played* (a different selection every day)
+  - *Discover*: artists similar to what you listen to most (Deezer and ListenBrainz), with their
+    albums and links to Deezer and Bandcamp; can be turned off in Preferences
+  - listening data: for Jellyfin it comes from the server (and what you play in Liner counts there
+    too); for folders Liner keeps track itself. A track counts as played after half its length or
+    after 4 minutes
+- A look that comes from the cover: a blurred cover behind the header of the home page and album
+  pages and in the player bar, with buttons and bars in the colour of the cover
+- Album overview with covers and search (Ctrl+F); album page with tracks and quality
+  (e.g. *FLAC · 24-bit · 96 kHz*) and a marker on the track that is playing
+- Covers: embedded in the file → `cover.jpg`/`folder.jpg` → Jellyfin → online
+  (Cover Art Archive, Deezer, iTunes; can be turned off)
+- **Now Playing panel** on the right (Ctrl+P): large cover, artist and album (clickable), controls
+  with shuffle and repeat, volume and the queue. While the panel is open in a wide window, the
+  player bar at the bottom is hidden; Liner remembers whether the panel was open
+- **Player bar**: on the left the cover, title, artist, album and quality (*Hi-Res*, *Lossless*);
+  in the middle the controls with the timeline; on the right volume, the panel and stop. In narrow
+  windows the bar is always shown and the panel slides over the content
+- **Synced lyrics** (Ctrl+L): the current line lights up and scrolls along; click a line to jump to
+  it. Sources: an `.lrc` file next to the track, the lyrics in the file itself, your Jellyfin
+  server, or online via [LRCLIB](https://lrclib.net)
+- **Artist pages** (*Artists* tab, or click an artist name): photo (from Jellyfin or Deezer) as a
+  blurred background, popular tracks, albums and *Similar artists* (artists from your own library
+  first, then new suggestions)
+- Playback with a queue, gapless, shuffle and repeat; space = play/pause
+- Update the library: Ctrl+R or F5 (also happens at startup)
+- **Compare with MusicBrainz** (read-only; nothing is changed):
+  - on every album page: which release it is (with a link to musicbrainz.org), how certain Liner
+    is, and where your tags differ: titles, track numbers, artist, album title, year of first release
+  - missing tracks, and tracks that are not on the release (bonus tracks, another version)
+  - differences that are only spelling (capitalisation, ’ or ', “feat.” in the title instead of the
+    artist) are listed separately, so the real differences stand out
+  - wrong version picked? Choose another release via ⋮; Liner remembers it
+  - the **Check** page (button at the top left): all albums with their status, and *Check everything*
+  - albums without a MusicBrainz ID are looked up by title and artist, also with differing names
+    ("ACDC" ↔ "AC/DC", "[Disc 1]", "(50th Anniversary)", "b/w"), and the release whose titles,
+    order and track lengths fit best is chosen
 
-1. **Correcties overnemen** uit de vergelijking: per verschil of per album, in de bestanden zelf
-   (mutagen) of op de Jellyfin-server (vereist een beheerdersaccount). Daarna: nummers met
-   rommelige tags herkennen via een audio-fingerprint (Chromaprint/AcoustID).
-2. Achtergrond van Wikipedia bij nummer, album en artiest (de code hiervoor komt uit Gelei).
-3. Afspeellijsten, MPRIS (mediatoetsen en GNOME-mediaregeling).
-4. Windows-versie.
-5. Android-app.
+## Plans
 
-## Opzet
+1. **Apply corrections** from the comparison: per difference or per album, in the files themselves
+   (mutagen) or on the Jellyfin server (requires an administrator account). After that: recognise
+   tracks with messy tags via an audio fingerprint (Chromaprint/AcoustID).
+2. Background information from Wikipedia for tracks, albums and artists.
+3. Playlists, MPRIS (media keys and the GNOME media controls).
+4. Windows version.
+5. Android app.
+
+## Architecture
 
 ```
 liner/
-  core/        bronnen, database, online metadata – puur Python, géén GTK
-    sources/   folder.py (mappen), jellyfin.py
-  player.py    afspelen met GStreamer (werkt ook op Windows)
-  ui/          GNOME-interface (GTK 4 + libadwaita)
+  core/        sources, database, online metadata – plain Python, no GTK
+    sources/   folder.py (folders), jellyfin.py
+  player.py    playback with GStreamer (also works on Windows)
+  ui/          GNOME interface (GTK 4 + libadwaita)
+po/            translations (the source strings are Dutch)
 ```
 
-- `core/` hangt niet af van GTK of Linux; paden voor instellingen en cache komen uit
-  `core/paths.py` (XDG op Linux, `%APPDATA%` op Windows). Zo kan dezelfde kern straks in een
-  Windows-versie of op een server voor de Android-app draaien.
-- De bibliotheek is een SQLite-database (`~/.local/share/liner/library.db`); instellingen staan in
-  `~/.config/liner/config.json` (alleen leesbaar voor jou), hoezen in `~/.cache/liner/covers`.
+- `core/` does not depend on GTK or Linux; paths for settings and cache come from
+  `core/paths.py` (XDG on Linux, `%APPDATA%` on Windows). That way the same core can later run in a
+  Windows version or on a server for the Android app.
+- The library is an SQLite database (`~/.local/share/liner/library.db`); settings are stored in
+  `~/.config/liner/config.json` (readable only by you), covers in `~/.cache/liner/covers`.
 
-## Ontwikkelen
+## Installing
 
-Open de map in GNOME Builder en kies de configuratie `io.github.PalmTheFirst.Liner.json`, of bouw
-en installeer de Flatpak zelf:
+Build and install the Flatpak yourself:
 
 ```sh
 flatpak install flathub org.gnome.Sdk//51
@@ -90,32 +97,57 @@ flatpak-builder --user --install --force-clean build-dir io.github.PalmTheFirst.
 flatpak run io.github.PalmTheFirst.Liner
 ```
 
-Snel starten vanuit de bronmap kan ook:
+Or open the folder in GNOME Builder and choose the `io.github.PalmTheFirst.Liner.json`
+configuration.
+
+To create a single installable file (for example for another computer):
+
+```sh
+flatpak-builder --repo=repo --force-clean build-dir io.github.PalmTheFirst.Liner.json
+flatpak build-bundle repo Liner.flatpak io.github.PalmTheFirst.Liner \
+    --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo
+flatpak install Liner.flatpak
+```
+
+## Development
+
+Running straight from the source folder works too:
 
 ```sh
 sudo dnf install python3-gobject gtk4 libadwaita python3-mutagen gstreamer1-plugins-good
 python3 -m liner
 ```
 
-Tests voor de kern: `python3 -m unittest discover tests`.
+Tests for the core: `python3 -m unittest discover tests`.
 
-### Mappen en de Flatpak
+### Folders and the Flatpak
 
-Liner krijgt geen toegang tot je hele schijf. Mappen kies je via de bestandskiezer van het
-systeem; het documentportaal geeft de app daarna blijvend toegang tot precies die mappen. Een
-netwerkschijf werkt als hij is aangekoppeld, via *Bestanden → Andere locaties* (GVfs) of via
-`/etc/fstab`.
+Liner does not get access to your whole disk. You choose folders with the system file chooser; the
+document portal then gives the app lasting access to exactly those folders. A network drive works
+when it is mounted, via *Files → Other Locations* (GVfs) or via `/etc/fstab`.
+
+## Translations
+
+The strings in the code are Dutch; `po/en.po` contains the English translation. The language
+follows the system (falling back to English for languages without a translation) and can be
+changed in Preferences → General.
+
+To add a language: copy `po/liner.pot` to `po/<code>.po`, translate it, add the code to
+`po/LINGUAS` and to `LANGUAGES` in `liner/i18n.py`. After changing strings in the code, update the
+template:
+
+```sh
+xgettext --from-code=UTF-8 --language=Python --keyword=_ --keyword=ngettext:1,2 --keyword=N_ \
+    --add-comments=Translators -f po/POTFILES.in -o po/liner.pot
+msgmerge --update po/en.po po/liner.pot
+```
 
 ## Privacy
 
-Online gaan alleen album- en artiestnamen of MusicBrainz-ID's naar buiten, nooit bestandspaden.
-MusicBrainz krijgt maximaal één verzoek per seconde, zoals de site vraagt.
-Antwoorden worden 30 dagen bewaard in `~/.cache/liner/web`.
+Only album and artist names or MusicBrainz IDs are sent online, never file paths. MusicBrainz gets
+at most one request per second, as the site asks. Responses are cached for 30 days in
+`~/.cache/liner/web`.
 
-## Notities
+## License
 
-Zie `NOTITIES.md` voor de stand van zaken en de volgende stappen.
-
-## Licentie
-
-GPL-3.0-or-later, zie `LICENSE`.
+GPL-3.0-or-later, see `LICENSE`.

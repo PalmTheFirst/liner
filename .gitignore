@@ -7,3 +7,6 @@ repo/
 __pycache__/
 *.flatpak
 *~
+
+# Persoonlijke notities, niet publiek
+NOTITIES.md
