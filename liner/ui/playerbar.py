@@ -1,8 +1,9 @@
 """Afspeelbalk onderaan, zoals in Gelei.
 
 Links (groot): hoes, titel, artiest en album met de kwaliteit; klikken opent het album.
-Midden: bediening met de tijdlijn eronder. Rechts: volume, songtekst, Speelt nu-paneel, stoppen.
-Achtergrond en accentkleur komen van de hoes van het nummer dat speelt.
+Midden: bediening met de tijdlijn eronder. Rechts: volume, Speelt nu-paneel, stoppen.
+Achtergrond en accentkleur komen van de hoes van het nummer dat speelt. Het venster verbergt de balk
+als het Speelt nu-paneel open staat (dat heeft dezelfde bediening, plus de songtekst).
 """
 
 from gi.repository import Adw, GLib, Gtk, Pango
@@ -23,7 +24,6 @@ class PlayerBar(Gtk.Box):
         self._seek_lock = 0
         self.frame = look.BlurBin(child=self)
         self.frame.add_css_class("bar-blur")
-        self.frame.set_visible(False)
 
         # Links: hoes + titel, artiest, album en kwaliteit
         left = Gtk.Box(spacing=12)
@@ -43,7 +43,7 @@ class PlayerBar(Gtk.Box):
         for w in (self.title, self.artist, self.album, quality_row):
             text.append(w)
         left.append(text)
-        self.left_button = Gtk.Button(child=left, width_request=340, hexpand=False, css_classes=["flat", "bar-left"],
+        self.left_button = Gtk.Button(child=left, hexpand=True, css_classes=["flat", "bar-left"],
                                       tooltip_text=_("Naar album"))
         self.left_button.connect("clicked", lambda *_: self._open_album())
         self.append(self.left_button)
@@ -80,7 +80,7 @@ class PlayerBar(Gtk.Box):
         center.append(timeline)
         self.append(center)
 
-        # Rechts: volume, songtekst, paneel, stoppen
+        # Rechts: volume, paneel, stoppen
         right = Gtk.Box(spacing=4, valign=Gtk.Align.CENTER, halign=Gtk.Align.END)
         self.volume = Gtk.ScaleButton(
             icons=["audio-volume-muted-symbolic", "audio-volume-high-symbolic",
@@ -92,16 +92,16 @@ class PlayerBar(Gtk.Box):
         player.connect("volume-changed", lambda _p, v: abs(self.volume.get_value() - v) > 1e-4
                        and self.volume.set_value(v))
         right.append(self.volume)
-        right.append(Gtk.Button(icon_name="media-view-subtitles-symbolic", tooltip_text=_("Songtekst (Ctrl+L)"),
-                                action_name="win.lyrics", css_classes=["flat"]))
         right.append(Gtk.Button(icon_name="sidebar-show-right-symbolic", tooltip_text=_("Speelt nu-paneel (Ctrl+P)"),
                                 action_name="win.now-playing", css_classes=["flat"]))
         close = Gtk.Button(icon_name="window-close-symbolic", tooltip_text=_("Stoppen"),
                            css_classes=["flat", "circular"])
         close.connect("clicked", lambda *_: self._close())
         right.append(close)
-        # Links en rechts even breed, zodat de bediening echt in het midden staat.
-        right_side = Adw.Bin(child=right)
+        # Links en rechts even breed, zodat de bediening echt in het midden staat. Alle drie de delen
+        # groeien mee met het venster (geen vaste breedte), zodat de balk ook naast het Speelt nu-paneel
+        # en in een smal venster past.
+        right_side = Adw.Bin(child=right, hexpand=True)
         self.side_group = Gtk.SizeGroup(mode=Gtk.SizeGroupMode.HORIZONTAL)
         self.side_group.add_widget(self.left_button)
         self.side_group.add_widget(right_side)
@@ -117,7 +117,6 @@ class PlayerBar(Gtk.Box):
         track = self.player.current
         if not track:
             return
-        self.frame.set_visible(True)
         self.title.set_label(track["title"] or "")
         self.artist.set_label(track["artist"] or track["album_artist"] or "")
         album = track["album"] or ""
@@ -183,6 +182,4 @@ class PlayerBar(Gtk.Box):
             self.window.open_album(album)
 
     def _close(self):
-        self.player.stop()
-        self.frame.set_visible(False)
-        self.window.close_now_playing()
+        self.window.stop_playback()

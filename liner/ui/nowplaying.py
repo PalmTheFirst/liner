@@ -63,6 +63,8 @@ class NowPlayingPanel(Gtk.Box):
         player = self.player = window.player
         self._seek_lock = 0
         self._show_all_queue = False
+        self._queue_idle = 0
+        self._queue_stale = False
 
         self.backdrop = look.BlurBin()
         self.backdrop.add_css_class("sidebar-blur")
@@ -70,13 +72,13 @@ class NowPlayingPanel(Gtk.Box):
         self.append(self.backdrop)
 
         toolbar = Adw.ToolbarView(css_classes=["blur-page"])
-        header = Adw.HeaderBar(show_end_title_buttons=False, show_start_title_buttons=False)
+        header = Adw.HeaderBar()
         self.pages = Adw.ViewStack(vexpand=True)
         switcher = Adw.InlineViewSwitcher(stack=self.pages, display_mode=Adw.InlineViewSwitcherDisplayMode.LABELS,
                                           css_classes=["round", "flat"])
         header.set_title_widget(switcher)
         header.pack_start(Gtk.Button(icon_name="sidebar-show-right-symbolic", tooltip_text=_("Paneel verbergen"),
-                                     action_name="win.now-playing"))
+                                     action_name="win.hide-now-playing"))
         toolbar.add_top_bar(header)
 
         self.scrolled = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True)
@@ -231,10 +233,6 @@ class NowPlayingPanel(Gtk.Box):
     def _on_page_changed(self):
         self.lyrics.set_wanted(self.pages.get_visible_child_name() == "lyrics" and self.get_mapped())
 
-    def do_map(self):
-        Gtk.Box.do_map(self)
-        self._on_page_changed()
-
     # --------------------------------------------------------------- updates
 
     def _update_track(self):
@@ -287,6 +285,24 @@ class NowPlayingPanel(Gtk.Box):
         self._update_queue()
 
     def _update_queue(self):
+        # Eén nummer starten geeft meerdere signalen achter elkaar (nummer, wachtrij, modus): de lijst
+        # maar één keer opnieuw opbouwen, en alleen als het paneel te zien is.
+        if not self._queue_idle:
+            self._queue_idle = GLib.idle_add(self._rebuild_queue)
+
+    def do_map(self):
+        Gtk.Box.do_map(self)
+        self._on_page_changed()
+        if self._queue_stale:
+            self._update_queue()
+
+    def _rebuild_queue(self):
+        self._queue_idle = 0
+        self.next_button.set_sensitive(self.player.has_next)
+        if not self.get_mapped():
+            self._queue_stale = True
+            return GLib.SOURCE_REMOVE
+        self._queue_stale = False
         upcoming = self.player.upcoming
         if self.player.repeat == "all" and self.player.queue:
             upcoming += list(enumerate(self.player.queue))[:self.player.index]
@@ -298,7 +314,7 @@ class NowPlayingPanel(Gtk.Box):
         self.queue_toggle.set_visible(len(upcoming) > QUEUE_PREVIEW)
         self.queue_toggle.set_label(_("Minder tonen") if self._show_all_queue else
                                     _("Alles tonen ({n})").format(n=len(upcoming)))
-        self.next_button.set_sensitive(self.player.has_next)
+        return GLib.SOURCE_REMOVE
 
     def _toggle_queue(self, *_args):
         self._show_all_queue = not self._show_all_queue
@@ -336,9 +352,16 @@ class NowPlayingPanel(Gtk.Box):
         track = self.player.current
         album = track and self.app.album_for(track)
         if album:
+            self._leave_overlay()
             self.window.open_album(album)
 
     def _open_artist(self):
         track = self.player.current
         if track:
+            self._leave_overlay()
             self.window.open_artist(track["album_artist"] or track["artist"])
+
+    def _leave_overlay(self):
+        """In een smal venster ligt het paneel over de inhoud: wegschuiven, anders zie je de pagina niet."""
+        if self.window.split.get_collapsed():
+            self.window.split.set_show_sidebar(False)

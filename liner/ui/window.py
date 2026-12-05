@@ -44,24 +44,45 @@ class LinerWindow(Adw.ApplicationWindow):
         self.nav.add(self._build_albums_page())
         self.nav.connect("popped", lambda _nav, page: hasattr(page, "cleanup") and page.cleanup())
 
-        # Speelt nu-paneel rechts (zoals in Gelei), afspeelbalk onderaan over de hele breedte.
+        # Zoals in Gelei: in een breed venster staat het Speelt nu-paneel rechts over de volle hoogte en
+        # verdwijnt de afspeelbalk (het paneel heeft alle bediening). Paneel dicht of smal venster: de balk
+        # onderaan, onder de inhoud. Of het paneel open staat, wordt onthouden.
+        self.panel_open = app.config.get("now_playing_open", True)
+        self._syncing = False
+        self.playerbar = PlayerBar(self)
+        self.bar_revealer = Gtk.Revealer(transition_type=Gtk.RevealerTransitionType.SLIDE_UP,
+                                         child=self.playerbar.frame)
+        self.playerbar.frame.set_visible(False)
+        # Een ingeklapte Gtk.Revealer vraagt nog steeds de volle breedte van de balk; dan past het paneel er
+        # niet meer naast en valt het (met de vensterknoppen) rechts buiten beeld. Daarom de balk na het
+        # inklappen echt verbergen.
+        self.bar_revealer.connect("notify::child-revealed", lambda r, _p: r.get_child_revealed()
+                                  or self.playerbar.frame.set_visible(False))
+        layout = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        layout.append(self.nav)
+        layout.append(self.bar_revealer)
+        self.nav.set_vexpand(True)
+
         self.now_playing = NowPlayingPanel(self)
         self.split = Adw.OverlaySplitView(sidebar_position=Gtk.PackType.END, show_sidebar=False,
-                                          min_sidebar_width=340, max_sidebar_width=420, sidebar_width_fraction=0.3,
-                                          enable_show_gesture=False, content=self.nav, sidebar=self.now_playing)
-        outer = Adw.ToolbarView(content=self.split)
-        self.playerbar = PlayerBar(self)
-        outer.add_bottom_bar(self.playerbar.frame)
+                                          min_sidebar_width=380, max_sidebar_width=440, sidebar_width_fraction=0.3,
+                                          enable_show_gesture=False, content=layout, sidebar=self.now_playing)
+        self.split.connect("notify::show-sidebar", self._on_sidebar_shown)
+        self.split.connect("notify::collapsed", lambda *_: self._on_collapsed())
+        # Smal venster: het paneel schuift over de inhoud; het volume zit dan alleen in het paneel.
         breakpoint = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 860sp"))
         breakpoint.add_setter(self.split, "collapsed", True)
+        breakpoint.add_setter(self.playerbar.volume, "visible", False)
         self.add_breakpoint(breakpoint)
-        for name, callback in (("now-playing", self._toggle_now_playing), ("lyrics", self._toggle_lyrics)):
+        for name, callback in (("now-playing", self._toggle_now_playing), ("lyrics", self._toggle_lyrics),
+                               ("hide-now-playing", lambda *_: self.close_now_playing())):
             action = Gio.SimpleAction.new(name, None)
             action.connect("activate", callback)
             self.add_action(action)
         app.set_accels_for_action("win.now-playing", ["<Control>p"])
         app.set_accels_for_action("win.lyrics", ["<Control>l"])
-        self.toasts.set_child(outer)
+        self.player.connect("track-changed", lambda *_: self._update_bar())
+        self.toasts.set_child(self.split)
         self.set_content(self.toasts)
 
         key = Gtk.EventControllerKey(propagation_phase=Gtk.PropagationPhase.CAPTURE)
@@ -263,22 +284,73 @@ class LinerWindow(Adw.ApplicationWindow):
 
     # ------------------------------------------------------------- Speelt nu
 
-    def _toggle_now_playing(self, *_args):
+    def _update_bar(self):
+        """Balk en paneel in de juiste stand zetten (na een ander nummer, stoppen of een andere breedte)."""
+        active = self.player.current is not None
+        self._syncing = True
+        if not active:
+            self.split.set_show_sidebar(False)
+            reveal = False
+        elif self.split.get_collapsed():
+            # Smal venster: altijd de balk; het paneel schuift er alleen overheen als je het opent.
+            reveal = True
+        else:
+            self.split.set_show_sidebar(self.panel_open)
+            reveal = not self.panel_open
+        if reveal:
+            self.playerbar.frame.set_visible(True)
+        self.bar_revealer.set_reveal_child(reveal)
+        self._syncing = False
+
+    def _on_sidebar_shown(self, *_args):
+        # Het paneel ging open of dicht zonder ons (bijv. Escape): de balk erop laten aansluiten.
+        if self._syncing or self.split.get_collapsed() or self.player.current is None:
+            return
+        if self.split.get_show_sidebar() != self.panel_open:
+            self._set_panel_open(self.split.get_show_sidebar())
+
+    def _on_collapsed(self):
+        self._syncing = True
+        self.split.set_show_sidebar(False)
+        self._syncing = False
+        GLib.idle_add(lambda: self._update_bar() or GLib.SOURCE_REMOVE)
+
+    def _set_panel_open(self, open_):
+        if open_ != self.panel_open:
+            self.panel_open = open_
+            self.app.config["now_playing_open"] = open_
+            self.app.config.save()
+        self._update_bar()
+
+    def _show_panel_page(self, page):
+        """Ctrl+P / Ctrl+L: het paneel op die pagina openen, of sluiten als die pagina al open is."""
         if self.player.current is None:
             return
-        show = not (self.split.get_show_sidebar() and self.now_playing.pages.get_visible_child_name() == "playing")
-        self.now_playing.show_page("playing")
-        self.split.set_show_sidebar(show)
+        shown = self.split.get_show_sidebar()
+        if shown and self.now_playing.pages.get_visible_child_name() == page:
+            self.close_now_playing()
+            return
+        self.now_playing.show_page(page)
+        if self.split.get_collapsed():
+            self.split.set_show_sidebar(True)
+        else:
+            self._set_panel_open(True)
+
+    def _toggle_now_playing(self, *_args):
+        self._show_panel_page("playing")
 
     def _toggle_lyrics(self, *_args):
-        if self.player.current is None:
-            return
-        show = not (self.split.get_show_sidebar() and self.now_playing.pages.get_visible_child_name() == "lyrics")
-        self.now_playing.show_page("lyrics")
-        self.split.set_show_sidebar(show)
+        self._show_panel_page("lyrics")
 
     def close_now_playing(self):
-        self.split.set_show_sidebar(False)
+        if self.split.get_collapsed():
+            self.split.set_show_sidebar(False)
+        else:
+            self._set_panel_open(False)
+
+    def stop_playback(self):
+        """Stoppen met de knop op de balk: wachtrij leeg, balk en paneel weg."""
+        self.player.clear()
 
     def play_album(self, album, shuffle=False):
         tracks = self.app.library.album_tracks(album["album_key"])
@@ -300,7 +372,7 @@ class LinerWindow(Adw.ApplicationWindow):
         self.app.library.record_play(track["id"], time.time())
         if track["source"] == "jellyfin" and self.app.jellyfin:
             run_async(self.app.jellyfin.mark_played, track["ref"], on_error=lambda _e: None)
-        self.home.refresh()
+        self.home.mark_stale()
 
     def open_checks(self):
         from .mbview import ChecksPage

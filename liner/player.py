@@ -175,6 +175,16 @@ class Player(GObject.Object):
         self.playing = False
         self.emit("state-changed")
 
+    def clear(self):
+        """Stoppen en de wachtrij leegmaken (de afspeelbalk en het paneel verdwijnen dan)."""
+        self._gapless_next = None
+        self._bin.set_state(Gst.State.NULL)
+        self.queue, self.index, self._original = [], -1, None
+        self.playing = False
+        self.emit("track-changed")
+        self.emit("state-changed")
+        self.emit("queue-changed")
+
     def seek(self, seconds):
         self._bin.seek_simple(Gst.Format.TIME, Gst.SeekFlags.FLUSH | Gst.SeekFlags.KEY_UNIT,
                               int(max(0, seconds) * Gst.SECOND))

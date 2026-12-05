@@ -93,6 +93,14 @@ class HomePage(Gtk.Box):
                                                              "Voorkeuren.")))
         GLib.idle_add(lambda: self.scrolled.get_vadjustment().set_value(position) and False)
 
+    def mark_stale(self):
+        """Na het luisteren: bij de volgende keer tonen opnieuw opbouwen, niet terwijl je kijkt.
+
+        Alles opnieuw opbouwen kost even tijd en laat de pagina verspringen; midden in een nummer
+        voelt dat schokkerig aan.
+        """
+        self._pending_refresh = True
+
     def do_map(self):
         Gtk.Box.do_map(self)
         if self._pending_refresh:

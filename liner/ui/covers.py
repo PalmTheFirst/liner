@@ -43,13 +43,15 @@ class Covers:
             return
         self._pending[key] = [callback]
 
-        def done(path):
+        def work():
+            # Het PNG uitpakken gebeurt hier, niet op de GTK-thread: anders hapert het scrollen
+            # door het albumraster, omdat elke nieuwe tegel een paar milliseconden kost.
+            path = self._load(dict(album))
+            return Gdk.Texture.new_from_filename(path) if path else None
+
+        def done(texture):
             callbacks = self._pending.pop(key, [])
-            if not path:
-                return
-            try:
-                texture = Gdk.Texture.new_from_filename(path)
-            except GLib.Error:
+            if texture is None:
                 return
             self._memory[key] = texture
             while len(self._memory) > MEMORY:
@@ -57,8 +59,7 @@ class Covers:
             for cb in callbacks:
                 cb(texture)
 
-        run_async(self._load, dict(album), on_done=done, on_error=lambda _e: self._pending.pop(key, None),
-                  pool=image_pool)
+        run_async(work, on_done=done, on_error=lambda _e: self._pending.pop(key, None), pool=image_pool)
 
     @staticmethod
     def artist_source(artist):
