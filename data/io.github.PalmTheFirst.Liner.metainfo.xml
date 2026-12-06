@@ -43,6 +43,18 @@
     <color type="primary" scheme_preference="dark">#5c3a1e</color>
   </branding>
   <releases>
+    <release version="0.2.2" date="2026-12-06">
+      <description>
+        <p>Organising files is more reliable and uses MusicBrainz for the names.</p>
+        <ul>
+          <li>Organising waits until the library is up to date and reads the folders again first, so no albums are missed</li>
+          <li>Names and tags can come from MusicBrainz: with a reliable match the tags are fixed first</li>
+          <li>Artists always get their standard MusicBrainz name, so all their albums end up in one folder</li>
+          <li>Albums you only have part of are recognised too</li>
+          <li>Undo restores both the files and the tags; empty folders left behind are cleaned up</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.2.0" date="2026-12-06">
       <description>
         <p>Compare and fix your tags, organise your files, and read about what you hear.</p>
