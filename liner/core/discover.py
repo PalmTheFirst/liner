@@ -126,12 +126,12 @@ def artist_albums(artist_id):
     data = http.cached(f"deezer:albums:{artist_id}",
                        lambda: http.get_json(f"https://api.deezer.com/artist/{artist_id}/albums", {"limit": 50}))
     order = {"album": 0, "ep": 1, "compile": 2, "single": 3}
-    items = sorted(data.get("data") or [], key=lambda a: a.get("release_date") or "", reverse=True)
+    items = sorted((data or {}).get("data") or [], key=lambda a: a.get("release_date") or "", reverse=True)
     items.sort(key=lambda a: order.get(a.get("record_type"), 2))
     seen, result = set(), []
     for album in items:
         title = re.sub(r"\s*[\(\[](deluxe|remaster|expanded|bonus)[^\)\]]*[\)\]]", "", album.get("title") or "",
-                       flags=re.I)
+                       flags=re.IGNORECASE)
         if _norm(title) in seen:
             continue
         seen.add(_norm(title))

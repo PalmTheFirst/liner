@@ -29,6 +29,7 @@ class LinerWindow(Adw.ApplicationWindow):
         super().__init__(application=app, title=APP_NAME, default_width=1100, default_height=720)
         self.app = app
         self._scanning = False
+        self.organizing = False   # tijdens het ordenen niet tegelijk de mappen inlezen
         self._cancel = threading.Event()
         self.checks_cancel = threading.Event()
         self._checks_page = None
@@ -230,8 +231,12 @@ class LinerWindow(Adw.ApplicationWindow):
             n=format_number(len(albums))))
         self.home.refresh()
 
+    @property
+    def scanning(self):
+        return self._scanning
+
     def rescan(self):
-        if self._scanning:
+        if self._scanning or self.organizing:
             return
         self._scanning = True
         self._cancel.clear()

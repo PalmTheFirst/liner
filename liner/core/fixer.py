@@ -132,9 +132,7 @@ def route(library, keys, target, jellyfin_admin):
     for key in keys:
         source, ref = key
         if target == "auto":
-            if source == "folder":
-                routed[key] = key
-            elif jellyfin_admin:
+            if source == "folder" or jellyfin_admin:
                 routed[key] = key
             else:
                 routed[key], why[key] = None, NOT_ADMIN
@@ -205,7 +203,7 @@ def read_fields(path, fields):
     """De huidige waarden in het bestand (voor 'ongedaan maken')."""
     try:
         easy = open_easy(path)
-    except Exception as e:  # noqa: BLE001
+    except Exception as e:
         raise WriteError(str(e)) from e
     if easy is None:
         raise WriteError("unsupported file")
@@ -223,7 +221,7 @@ def write_file(path, fields):
         if easy is not None and easy.tags is None:
             easy.add_tags()
             attach_easy(easy)
-    except Exception as e:  # noqa: BLE001
+    except Exception as e:
         raise WriteError(str(e)) from e
     if easy is None:
         raise WriteError("unsupported file")
@@ -243,7 +241,7 @@ def write_file(path, fields):
         raise WriteError(f"cannot write {', '.join(skipped)}")
     try:
         easy.save()
-    except Exception as e:  # noqa: BLE001 - alleen-lezen, schijf weg …
+    except Exception as e:  # alleen-lezen, schijf weg …
         raise WriteError(str(e)) from e
 
 
@@ -329,7 +327,7 @@ def apply(library, client, changes, progress=None):
         except Exception as e:  # noqa: BLE001 - per nummer melden, de rest gaat door
             undo.pop((source, ref), None)
             failed.append((source, ref, str(e)))
-    if jellyfin_refs:
+    if jellyfin_refs and client is not None:
         from .sources import jellyfin as jellyfin_source
         library.upsert("jellyfin", [jellyfin_source._track(i) for i in client.items(jellyfin_refs)])
     return done, failed, undo

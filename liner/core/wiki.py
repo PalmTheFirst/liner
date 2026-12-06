@@ -113,7 +113,7 @@ def _paragraphs(text):
 
 def _split_sections(extract):
     """(intro, [(niveau, kop, tekst)]) uit platte Wikipedia-tekst met == koppen ==."""
-    parts = re.split(r"^(={2,})\s*(.+?)\s*={2,}\s*$", extract, flags=re.M)
+    parts = re.split(r"^(={2,})\s*(.+?)\s*={2,}\s*$", extract, flags=re.MULTILINE)
     intro = parts[0]
     sections = []
     for i in range(1, len(parts) - 2, 3):

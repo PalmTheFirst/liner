@@ -34,8 +34,14 @@ def _get(path, **params):
 
 
 def credit(artist_credit):
-    """'Artiest feat. Ander' uit een MusicBrainz artist-credit."""
-    return "".join((c.get("name") or (c.get("artist") or {}).get("name") or "") + (c.get("joinphrase") or "")
+    """'Artiest feat. Ander' uit een MusicBrainz artist-credit.
+
+    Met de vaste naam van elke artiest, niet de naam zoals die op deze release staat: op
+    'How to Catch a Falling Knife' staat bijvoorbeeld 'gigi', maar de artiest heet 'Gigi Perez'.
+    Zo komen alle albums van een artiest onder dezelfde naam (net als Picards 'standardize
+    artist names').
+    """
+    return "".join(((c.get("artist") or {}).get("name") or c.get("name") or "") + (c.get("joinphrase") or "")
                    for c in artist_credit or [])
 
 
@@ -111,7 +117,7 @@ def _search(album, artist):
         query = _query(title, who, exact)
         if not query:
             continue
-        releases = (_get("release", query=query, limit=SEARCH_LIMIT).get("releases") or [])
+        releases = (_get("release", query=query, limit=SEARCH_LIMIT) or {}).get("releases") or []
         # Bij ruim zoeken alleen resultaten die echt op de titel lijken.
         releases = [r for r in releases if exact and who or similarity(r.get("title"), title) >= 0.6]
         if releases:
@@ -121,17 +127,17 @@ def _search(album, artist):
 
 def _group_releases(group_id):
     data = _get("release", **{"release-group": group_id, "inc": "media", "limit": 50})
-    return data.get("releases") or []
+    return (data or {}).get("releases") or []
 
 
 _EDITION = re.compile(r"\s*[\(\[][^\)\]]*(edition|deluxe|remaster|expanded|bonus|version|anniversary|disc|cd|"
-                      r"\d{4})[^\)\]]*[\)\]]", re.I)
+                      r"\d{4})[^\)\]]*[\)\]]", re.IGNORECASE)
 
 
 def _clean_title(title):
     """'Album (Deluxe Edition) [Disc 1] [2018]' → 'Album' voor het zoeken."""
     text = _EDITION.sub("", title or "")
-    text = re.sub(r"\s+\d+(st|nd|rd|th)$", "", text.strip(), flags=re.I)   # 'Album 40th'
+    text = re.sub(r"\s+\d+(st|nd|rd|th)$", "", text.strip(), flags=re.IGNORECASE)   # 'Album 40th'
     return text.strip(" -") or title
 
 
@@ -158,16 +164,22 @@ def _prefilter(candidates, album, artist, local_count):
 
 
 def fit(local_tracks, rel, album=None, artist=None):
-    """Hoe goed past een release bij jouw nummers? 0–100."""
-    if not rel or not rel["tracks"]:
+    """Hoe zeker is het dat dit de release van jouw nummers is? 0–100.
+
+    Vooral: passen de nummers die je hébt (titel, plek, duur), en kloppen album- en artiestnaam.
+    Hoe compleet je album is, telt maar een beetje mee (om bij gelijke stand de release te kiezen
+    die het best past): ook van een album waarvan je maar één nummer hebt, wil je de juiste namen.
+    """
+    if not rel or not rel["tracks"] or not local_tracks:
         return 0
     pairs = match_tracks(local_tracks, rel["tracks"])
     matched = [p for p in pairs if p[1] is not None]
-    track_part = sum(p[2] for p in matched) / max(len(local_tracks), len(rel["tracks"]))
+    ours = sum(p[2] for p in matched) / len(local_tracks)            # jouw nummers die erop staan
+    complete = len(matched) / len(rel["tracks"])                      # hoeveel van de release je hebt
     name_part = 1.0
     if album is not None:
         name_part = 0.7 * similarity(rel["title"], album) + 0.3 * similarity(rel["artist"], artist or "")
-    return round(100 * (0.75 * track_part + 0.25 * name_part))
+    return round(100 * (0.62 * ours + 0.28 * name_part + 0.10 * complete))
 
 
 def find(local_tracks, album, artist, mb_album=None, mb_release_group=None, chosen=None):

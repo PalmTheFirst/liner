@@ -1,10 +1,10 @@
 """Muziek van een Jellyfin-server (10.9 of nieuwer). Afgeleid van de client in Gelei."""
 
 import json as jsonlib
-from datetime import datetime, timezone
 import socket
 import urllib.error
 import urllib.request
+from datetime import UTC, datetime
 from urllib.parse import urlencode
 
 from ... import APP_NAME, VERSION
@@ -62,8 +62,8 @@ class JellyfinClient:
             client = cls(url, device_id)
             try:
                 info = client._request("GET", "/System/Info/Public", timeout=5)
-            except Exception:  # noqa: BLE001
-                continue
+            except (OSError, ServerError, AuthError, ValueError):
+                continue   # niet bereikbaar of geen Jellyfin: volgende adres proberen
             if isinstance(info, dict) and info.get("Id"):
                 return client, info
         raise ServerNotFound(_("Geen Jellyfin-server gevonden op “{address}”.").format(address=address))
@@ -101,6 +101,8 @@ class JellyfinClient:
 
     def authenticate(self, username, password):
         data = self._request("POST", "/Users/AuthenticateByName", json={"Username": username, "Pw": password})
+        if not data:
+            raise ServerError(0)   # geen antwoord: geen Jellyfin-server
         self.token = data["AccessToken"]
         self.user_id = data["User"]["Id"]
         return data
@@ -203,7 +205,7 @@ def _timestamp(text):
     if not text:
         return None
     try:
-        return datetime.fromisoformat(text[:19]).replace(tzinfo=timezone.utc).timestamp()
+        return datetime.fromisoformat(text[:19]).replace(tzinfo=UTC).timestamp()
     except ValueError:
         return None
 
@@ -224,7 +226,7 @@ def sync(library, client, progress=None, cancelled=lambda: False):
                 progress(start)
             if not items or start >= (page.get("TotalRecordCount") or 0):
                 break
-    except (urllib.error.URLError, socket.timeout, ConnectionError) as e:
+    except (TimeoutError, urllib.error.URLError, ConnectionError) as e:
         raise SourceUnavailable(client.server) from e
     if cancelled():
         return len(seen), 0

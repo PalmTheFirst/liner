@@ -8,7 +8,7 @@ gi.require_version("GdkPixbuf", "2.0")
 gi.require_version("Adw", "1")
 gi.require_version("Gst", "1.0")
 
-from gi.repository import Gst  # noqa: E402
+from gi.repository import Gst
 
 
 def main(localedir=None):

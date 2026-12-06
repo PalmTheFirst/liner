@@ -12,6 +12,7 @@ import tempfile
 import threading
 import unittest
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from typing import ClassVar
 
 import mutagen
 
@@ -120,7 +121,7 @@ class FileFixTest(unittest.TestCase):
         self._roundtrip(".flac")
 
     @unittest.skipUnless(shutil.which("gst-inspect-1.0") and subprocess.run(
-        ["gst-inspect-1.0", "lamemp3enc"], capture_output=True).returncode == 0, "lamemp3enc ontbreekt")
+        ["gst-inspect-1.0", "lamemp3enc"], capture_output=True, check=False).returncode == 0, "lamemp3enc ontbreekt")
     def test_mp3(self):
         self._roundtrip(".mp3")
 
@@ -150,10 +151,10 @@ class FileFixTest(unittest.TestCase):
 
 
 class FakeJellyfin(BaseHTTPRequestHandler):
-    items = {}
-    posted = []
+    items: ClassVar[dict] = {}
+    posted: ClassVar[list] = []
 
-    def log_message(self, *_args):
+    def log_message(self, format, *args):   # zelfde namen als in BaseHTTPRequestHandler
         pass
 
     def _send(self, data):
@@ -164,7 +165,7 @@ class FakeJellyfin(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def do_GET(self):  # noqa: N802
+    def do_GET(self):
         if self.path.startswith("/Users/Me"):
             return self._send({"Policy": {"IsAdministrator": True}})
         if self.path.startswith("/Items/"):
@@ -174,7 +175,7 @@ class FakeJellyfin(BaseHTTPRequestHandler):
         self.send_response(404)
         self.end_headers()
 
-    def do_POST(self):  # noqa: N802
+    def do_POST(self):
         item_id = self.path.split("?")[0].split("/")[2]
         data = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         type(self).posted.append((item_id, data))
@@ -264,8 +265,9 @@ class WaveTest(unittest.TestCase):
         self.assertEqual(from_filename("1999"), (None, None, "1999"))
 
     def test_id3_in_wav_is_read_and_written(self):
-        from liner.core import tags
         from mutagen.wave import WAVE
+
+        from liner.core import tags
         path = os.path.join(self.tmp, "01 γένεσις.wav")
         make_wav(path, album="The Starclimber", artist="Trash Panda", date="2018")
         track = tags.read(path)

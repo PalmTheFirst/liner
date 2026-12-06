@@ -41,7 +41,7 @@ def _mount_for(path):
     best = None
     for source, target, fstype in mounts:
         target = target.replace("\\040", " ")
-        if path == target or path.startswith(target.rstrip("/") + "/"):
-            if best is None or len(target) > len(best[0]):
-                best = (target, source, fstype)
+        inside = path == target or path.startswith(target.rstrip("/") + "/")
+        if inside and (best is None or len(target) > len(best[0])):
+            best = (target, source, fstype)
     return (best[1], best[2]) if best else None

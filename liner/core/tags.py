@@ -70,7 +70,9 @@ def attach_easy(file):
     """file.easy_tags zetten (opnieuw na file.add_tags())."""
     if isinstance(file.tags, ID3) and not isinstance(file.tags, EasyID3):
         view = EasyID3()
-        view._EasyID3__id3 = file.tags   # dezelfde frames; file.save() schrijft ze weg
+        # Dezelfde frames; file.save() schrijft ze weg. (Privé-attribuut van EasyID3: er is geen
+        # openbare manier om een EasyID3 om een bestaande ID3-tag te zetten.)
+        view._EasyID3__id3 = file.tags  # pyright: ignore[reportAttributeAccessIssue]
         file.easy_tags = view
     else:
         file.easy_tags = file.tags

@@ -2,8 +2,8 @@ import random
 
 from gi.repository import Adw, GLib, Gtk, Pango
 
-from ..i18n import _, join_and, ngettext
 from ..core import wiki
+from ..i18n import _, join_and, ngettext
 from . import look
 from .mbview import MusicBrainzSection
 from .utils import format_time, quality
@@ -91,7 +91,7 @@ class AlbumPage(Adw.NavigationPage):
         if total:
             details.append(format_time(total))
         sources = {"folder": _("map"), "jellyfin": "Jellyfin"}
-        details.append(join_and(sorted({sources.get(t["source"], t["source"]) for t in self.tracks})))
+        details.append(join_and(sorted({str(sources.get(t["source"], t["source"])) for t in self.tracks})))
         info.append(Gtk.Label(label=" · ".join(details), xalign=0, css_classes=["dim-label"]))
         if self.tracks:
             info.append(Gtk.Label(label=quality(self.tracks[0]), xalign=0, css_classes=["dim-label", "caption"]))

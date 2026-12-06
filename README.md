@@ -53,11 +53,14 @@ Available in English and Dutch.
 - **Artist pages** (*Artists* tab, or click an artist name): photo (from Jellyfin or Deezer) as a
   blurred background, popular tracks, albums and *Similar artists* (artists from your own library
   first, then new suggestions)
-- **Organise files** (main menu): puts the music in your folders into one structure based on the tags,
+- **Organise files** (main menu): puts the music in your folders into one structure,
   `Artist/(Year) Album [24bit-96kHz] FLAC/01. Title.flac` (`1-01. Title.flac` for multi-disc
-  albums). You first see exactly what moves where; covers, scans, `.lrc` lyrics, `.cue` and other
-  files in an album folder move along, folders left empty are removed, and everything can be undone
-  (also later: every move is logged first). Albums without album or artist tags stay where they are.
+  albums). Liner first reads the folders again (and waits if the library is still being updated), and
+  by default looks every album up on MusicBrainz: with a reliable match (85% or more, or a version
+  you chose in Check) the tags are fixed first and the names come from MusicBrainz; otherwise your
+  own tags are used. You first see exactly what moves where, and which names come from MusicBrainz; covers, scans, `.lrc` lyrics, `.cue` and other
+  files in an album folder move along, folders left empty are removed, and everything can be undone,
+  files and tags (also later: every change is logged first). Albums without album or artist tags stay where they are.
   Names are made safe for SMB/Windows drives. Note that Jellyfin sees moved files as new tracks
 - Playback with a queue, gapless, shuffle and repeat; space = play/pause
 - Update the library: Ctrl+R or F5 (also happens at startup)

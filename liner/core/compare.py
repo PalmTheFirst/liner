@@ -56,7 +56,7 @@ def kind(ours, theirs):
     return "different"
 
 
-_FEAT = re.compile(r"\s*[\(\[]\s*(feat\.?|featuring|ft\.?|with)\s+([^\)\]]+)[\)\]]", re.I)
+_FEAT = re.compile(r"\s*[\(\[]\s*(feat\.?|featuring|ft\.?|with)\s+([^\)\]]+)[\)\]]", re.IGNORECASE)
 
 
 def feat_notation(field, ours, theirs):

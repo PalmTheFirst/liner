@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 12:33+0100\n"
+"POT-Creation-Date: 2026-12-06 13:18+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -40,7 +40,7 @@ msgid "{items} en {last}"
 msgstr ""
 
 #: liner/ui/album.py:15 liner/ui/album.py:79 liner/ui/checkview.py:78
-#: liner/ui/widgets.py:29 liner/ui/window.py:201
+#: liner/ui/widgets.py:29 liner/ui/window.py:202
 msgid "Onbekend album"
 msgstr ""
 
@@ -48,7 +48,7 @@ msgstr ""
 msgid "Over dit album"
 msgstr ""
 
-#: liner/ui/album.py:81 liner/ui/widgets.py:32 liner/ui/window.py:202
+#: liner/ui/album.py:81 liner/ui/widgets.py:32 liner/ui/window.py:203
 msgid "Onbekende artiest"
 msgstr ""
 
@@ -82,8 +82,8 @@ msgstr ""
 msgid "Speel je eigen muziekbibliotheek af, aangevuld met gegevens van internet."
 msgstr ""
 
-#: liner/ui/artist.py:20 liner/ui/artist.py:210 liner/ui/organizeview.py:179
-#: liner/ui/window.py:229
+#: liner/ui/artist.py:20 liner/ui/artist.py:210 liner/ui/organizeview.py:283
+#: liner/ui/window.py:230
 #, python-brace-format
 msgid "{n} album"
 msgid_plural "{n} albums"
@@ -101,7 +101,7 @@ msgstr[1] ""
 msgid "ARTIEST"
 msgstr ""
 
-#: liner/ui/artist.py:66 liner/ui/nowplaying.py:323 liner/ui/window.py:120
+#: liner/ui/artist.py:66 liner/ui/nowplaying.py:323 liner/ui/window.py:121
 #, python-brace-format
 msgid "Over {name}"
 msgstr ""
@@ -114,7 +114,7 @@ msgstr ""
 msgid "Nummers"
 msgstr ""
 
-#: liner/ui/artist.py:86 liner/ui/window.py:165
+#: liner/ui/artist.py:86 liner/ui/window.py:166
 msgid "Albums"
 msgstr ""
 
@@ -219,8 +219,8 @@ msgid "Alleen een beheerder kan metadata in Jellyfin aanpassen. Log in met een b
 msgstr ""
 
 #: liner/ui/checkview.py:281 liner/ui/lyricsview.py:41
-#: liner/ui/organizeview.py:70 liner/ui/preferences.py:15
-#: liner/ui/window.py:117
+#: liner/ui/organizeview.py:83 liner/ui/preferences.py:15
+#: liner/ui/window.py:118
 msgid "Voorkeuren"
 msgstr ""
 
@@ -328,8 +328,8 @@ msgstr ""
 msgid "Gelijk maken aan MusicBrainz?"
 msgstr ""
 
-#: liner/ui/checkview.py:420 liner/ui/organizeview.py:213
-#: liner/ui/organizeview.py:252
+#: liner/ui/checkview.py:420 liner/ui/organizeview.py:351
+#: liner/ui/organizeview.py:407
 msgid "Annuleren"
 msgstr ""
 
@@ -347,8 +347,8 @@ msgid_plural "{n} nummers aangepast"
 msgstr[0] ""
 msgstr[1] ""
 
-#: liner/ui/checkview.py:452 liner/ui/organizeview.py:242
-#: liner/ui/organizeview.py:253
+#: liner/ui/checkview.py:452 liner/ui/organizeview.py:393
+#: liner/ui/organizeview.py:408
 msgid "Ongedaan maken"
 msgstr ""
 
@@ -364,7 +364,7 @@ msgid_plural "{n} nummers konden niet worden aangepast"
 msgstr[0] ""
 msgstr[1] ""
 
-#: liner/ui/checkview.py:475 liner/ui/organizeview.py:284
+#: liner/ui/checkview.py:475 liner/ui/organizeview.py:446
 msgid "OK"
 msgstr ""
 
@@ -408,7 +408,7 @@ msgstr ""
 msgid "Artiesten die lijken op wat jij veel luistert"
 msgstr ""
 
-#: liner/ui/home.py:91 liner/ui/window.py:135
+#: liner/ui/home.py:91 liner/ui/window.py:136
 msgid "Nog geen muziek"
 msgstr ""
 
@@ -581,7 +581,7 @@ msgid ""
 "MusicBrainz: {theirs}"
 msgstr ""
 
-#: liner/ui/mbview.py:235 liner/ui/organizeview.py:118
+#: liner/ui/mbview.py:235 liner/ui/organizeview.py:211
 msgid "Controle"
 msgstr ""
 
@@ -699,168 +699,250 @@ msgstr ""
 msgid "Alles tonen ({n})"
 msgstr ""
 
-#: liner/ui/organizeview.py:18
+#: liner/ui/organizeview.py:29
 msgid "Bestanden ordenen"
 msgstr ""
 
-#: liner/ui/organizeview.py:25
+#: liner/ui/organizeview.py:38
 msgid "Laatste ordening ongedaan maken"
 msgstr ""
 
-#: liner/ui/organizeview.py:49 liner/ui/organizeview.py:214
+#: liner/ui/organizeview.py:62 liner/ui/organizeview.py:352
 msgid "Ordenen"
 msgstr ""
 
-#: liner/ui/organizeview.py:67
+#: liner/ui/organizeview.py:80
 msgid "Nog geen muziekmappen"
 msgstr ""
 
-#: liner/ui/organizeview.py:68
+#: liner/ui/organizeview.py:81
 msgid "Ordenen werkt op de muziekbestanden zelf. Voeg in Voorkeuren de map toe waar je muziek staat, bijvoorbeeld op je netwerkschijf."
 msgstr ""
 
-#: liner/ui/organizeview.py:76
-msgid "Mappen bekijken…"
+#: liner/ui/organizeview.py:92
+msgid "De bibliotheek wordt nog bijgewerkt. Ordenen begint zodra dat klaar is…"
 msgstr ""
 
-#: liner/ui/organizeview.py:93
+#: liner/ui/organizeview.py:97 liner/ui/organizeview.py:112
+msgid "Mappen inlezen…"
+msgstr ""
+
+#: liner/ui/organizeview.py:122
+#, python-brace-format
+msgid "Namen opzoeken op MusicBrainz ({n} van {total})…"
+msgstr ""
+
+#: liner/ui/organizeview.py:173
 msgid "Er ging iets mis"
 msgstr ""
 
-#: liner/ui/organizeview.py:104
+#: liner/ui/organizeview.py:184
 msgid "Liner zet je muziek in een vaste mappenstructuur, met de namen uit de tags. Hoezen, scans, songteksten en andere bestanden in een albummap gaan mee."
 msgstr ""
 
-#: liner/ui/organizeview.py:113
-msgid "Maak eerst de tags gelijk"
+#: liner/ui/organizeview.py:193
+msgid "Namen en tags van MusicBrainz gebruiken"
 msgstr ""
 
-#: liner/ui/organizeview.py:114
-msgid "De mapnamen komen uit de tags. Kijk in Controle of de albumtitels, artiesten en jaartallen kloppen."
+#: liner/ui/organizeview.py:194
+#, python-brace-format
+msgid "Liner zoekt elk album op. Bij een betrouwbare match ({n}% of meer, of een versie die je zelf koos in Controle) worden de tags eerst gelijk gemaakt en komen de namen van MusicBrainz. Bij twijfel blijven je eigen tags."
 msgstr ""
 
-#: liner/ui/organizeview.py:123
+#: liner/ui/organizeview.py:206
+#, python-brace-format
+msgid "{mb} albums met namen van MusicBrainz · {own} met je eigen tags"
+msgstr ""
+
+#: liner/ui/organizeview.py:207
+msgid "Klopt een album niet, kies dan in Controle zelf de juiste versie; dan neemt ordenen die over."
+msgstr ""
+
+#: liner/ui/organizeview.py:216
 msgid "Jellyfin ziet verplaatste bestanden als nieuwe nummers"
 msgstr ""
 
-#: liner/ui/organizeview.py:124
+#: liner/ui/organizeview.py:217
 msgid "Staan deze mappen ook in je Jellyfin-bibliotheek, dan raak je daar de luistertellingen en favorieten van deze nummers kwijt. In Liner blijven ze voor de muziekmappen bewaard."
 msgstr ""
 
-#: liner/ui/organizeview.py:137
+#: liner/ui/organizeview.py:231
 msgid "Alles staat al op zijn plek"
 msgstr ""
 
-#: liner/ui/organizeview.py:138
+#: liner/ui/organizeview.py:232
 #, python-brace-format
 msgid "{n} album is al geordend."
 msgid_plural "{n} albums zijn al geordend."
 msgstr[0] ""
 msgstr[1] ""
 
-#: liner/ui/organizeview.py:145
+#: liner/ui/organizeview.py:240
 #, python-brace-format
 msgid "{n} album wordt verplaatst"
 msgid_plural "{n} albums worden verplaatst"
 msgstr[0] ""
 msgstr[1] ""
 
-#: liner/ui/organizeview.py:147
+#: liner/ui/organizeview.py:242
 #, python-brace-format
 msgid "{n} album staat al goed."
 msgid_plural "{n} albums staan al goed."
 msgstr[0] ""
 msgstr[1] ""
 
-#: liner/ui/organizeview.py:157
+#: liner/ui/organizeview.py:250
+#, python-brace-format
+msgid "{n} lege map wordt opgeruimd"
+msgid_plural "{n} lege mappen worden opgeruimd"
+msgstr[0] ""
+msgstr[1] ""
+
+#: liner/ui/organizeview.py:252
+msgid "Mappen zonder bestanden, bijvoorbeeld van een eerdere ordening."
+msgstr ""
+
+#: liner/ui/organizeview.py:261
 msgid "Blijft staan"
 msgstr ""
 
-#: liner/ui/organizeview.py:160
+#: liner/ui/organizeview.py:264
 #, python-brace-format
 msgid "{n} map met muziek zonder album- of artiesttag"
 msgid_plural "{n} mappen met muziek zonder album- of artiesttag"
 msgstr[0] ""
 msgstr[1] ""
 
-#: liner/ui/organizeview.py:163
+#: liner/ui/organizeview.py:267
 msgid "Vul eerst de tags in; dan weet Liner waar ze heen moeten."
 msgstr ""
 
-#: liner/ui/organizeview.py:169
+#: liner/ui/organizeview.py:273
 #, python-brace-format
 msgid "{n} bestand hoort niet duidelijk bij één album"
 msgid_plural "{n} bestanden horen niet duidelijk bij één album"
 msgstr[0] ""
 msgstr[1] ""
 
-#: liner/ui/organizeview.py:171
+#: liner/ui/organizeview.py:275
 msgid "Bijvoorbeeld scans naast losse schijven. Die blijven in de oude map staan."
 msgstr ""
 
-#: liner/ui/organizeview.py:178 liner/ui/organizeview.py:192
+#: liner/ui/organizeview.py:282 liner/ui/organizeview.py:308
 #, python-brace-format
 msgid "{n} bestand"
 msgid_plural "{n} bestanden"
 msgstr[0] ""
 msgstr[1] ""
 
-#: liner/ui/organizeview.py:188 liner/ui/organizeview.py:196
+#: liner/ui/organizeview.py:285
+#, python-brace-format
+msgid "{n} lege map"
+msgid_plural "{n} lege mappen"
+msgstr[0] ""
+msgstr[1] ""
+
+#: liner/ui/organizeview.py:295 liner/ui/organizeview.py:312
 #, python-brace-format
 msgid "nu: {path}"
 msgstr ""
 
-#: liner/ui/organizeview.py:208
-msgid "Bestanden ordenen?"
+#: liner/ui/organizeview.py:302
+msgid "MusicBrainz"
 msgstr ""
 
-#: liner/ui/organizeview.py:209
+#: liner/ui/organizeview.py:304
+#, python-brace-format
+msgid "eigen tags · MusicBrainz {n}% zeker"
+msgstr ""
+
+#: liner/ui/organizeview.py:306
+msgid "eigen tags · niet op MusicBrainz"
+msgstr ""
+
+#: liner/ui/organizeview.py:335
 #, python-brace-format
 msgid "Liner verplaatst {files} bestanden van {n} album naar de nieuwe mappen."
 msgid_plural "Liner verplaatst {files} bestanden van {n} albums naar de nieuwe mappen."
 msgstr[0] ""
 msgstr[1] ""
 
-#: liner/ui/organizeview.py:212
-msgid "Je kunt dit daarna ongedaan maken."
+#: liner/ui/organizeview.py:339
+#, python-brace-format
+msgid "{n} lege map wordt verwijderd."
+msgid_plural "{n} lege mappen worden verwijderd."
+msgstr[0] ""
+msgstr[1] ""
+
+#: liner/ui/organizeview.py:344
+#, python-brace-format
+msgid "Eerst worden de tags van {n} muziekbestand gelijk gemaakt aan MusicBrainz. Dat gebeurt in het bestand zelf en is blijvend."
+msgid_plural "Eerst worden de tags van {n} muziekbestanden gelijk gemaakt aan MusicBrainz. Dat gebeurt in de bestanden zelf en is blijvend."
+msgstr[0] ""
+msgstr[1] ""
+
+#: liner/ui/organizeview.py:349
+msgid "Bestanden ordenen?"
 msgstr ""
 
-#: liner/ui/organizeview.py:223
+#: liner/ui/organizeview.py:350
+msgid "Je kunt dit daarna ongedaan maken (bestanden én tags)."
+msgstr ""
+
+#: liner/ui/organizeview.py:361 liner/ui/organizeview.py:375
 msgid "Bestanden verplaatsen…"
 msgstr ""
 
-#: liner/ui/organizeview.py:240
+#: liner/ui/organizeview.py:372
+msgid "Tags gelijk maken…"
+msgstr ""
+
+#: liner/ui/organizeview.py:391
 #, python-brace-format
 msgid "{n} bestand verplaatst"
 msgid_plural "{n} bestanden verplaatst"
 msgstr[0] ""
 msgstr[1] ""
 
-#: liner/ui/organizeview.py:250
+#: liner/ui/organizeview.py:405
 msgid "Laatste ordening ongedaan maken?"
 msgstr ""
 
-#: liner/ui/organizeview.py:251
+#: liner/ui/organizeview.py:406
 msgid "Alle bestanden gaan terug naar hun oude map en naam."
 msgstr ""
 
-#: liner/ui/organizeview.py:261
+#: liner/ui/organizeview.py:416
 msgid "Bestanden terugzetten…"
 msgstr ""
 
-#: liner/ui/organizeview.py:268
+#: liner/ui/organizeview.py:423
 #, python-brace-format
 msgid "{n} bestand teruggezet"
 msgid_plural "{n} bestanden teruggezet"
 msgstr[0] ""
 msgstr[1] ""
 
-#: liner/ui/organizeview.py:281
+#: liner/ui/organizeview.py:436
+msgid "Deze lege map kon niet worden verwijderd:"
+msgid_plural "Deze lege mappen konden niet worden verwijderd:"
+msgstr[0] ""
+msgstr[1] ""
+
+#: liner/ui/organizeview.py:440
+msgid "De schijf weigerde dit. Vaak houdt de server nog een bestand vast (bijv. omdat Jellyfin het net inleest). Probeer het later opnieuw met ‘Bestanden ordenen’: Liner ruimt lege mappen dan alsnog op. Lukt het dan nog niet, verwijder de map dan op de server zelf."
+msgstr ""
+
+#: liner/ui/organizeview.py:443
 #, python-brace-format
 msgid "{n} bestand kon niet worden verplaatst"
 msgid_plural "{n} bestanden konden niet worden verplaatst"
 msgstr[0] ""
 msgstr[1] ""
+
+#: liner/ui/organizeview.py:444
+msgid "Niet alles kon worden opgeruimd"
+msgstr ""
 
 #: liner/ui/playerbar.py:90
 msgid "Volume"
@@ -1053,88 +1135,88 @@ msgstr ""
 msgid "Minder"
 msgstr ""
 
-#: liner/ui/window.py:37
+#: liner/ui/window.py:38
 #, python-brace-format
 msgid "Kan niet afspelen: {msg}"
 msgstr ""
 
-#: liner/ui/window.py:104
+#: liner/ui/window.py:105
 msgid "Zoeken"
 msgstr ""
 
-#: liner/ui/window.py:106
+#: liner/ui/window.py:107
 msgid "Bibliotheek wordt bijgewerkt"
 msgstr ""
 
-#: liner/ui/window.py:109
+#: liner/ui/window.py:110
 msgid "Controle: vergelijken met MusicBrainz"
 msgstr ""
 
-#: liner/ui/window.py:115
+#: liner/ui/window.py:116
 msgid "Bibliotheek bijwerken"
 msgstr ""
 
-#: liner/ui/window.py:116
+#: liner/ui/window.py:117
 msgid "Bestanden ordenen…"
 msgstr ""
 
-#: liner/ui/window.py:121
+#: liner/ui/window.py:122
 msgid "Afsluiten"
 msgstr ""
 
-#: liner/ui/window.py:124
+#: liner/ui/window.py:125
 msgid "Hoofdmenu"
 msgstr ""
 
-#: liner/ui/window.py:126
+#: liner/ui/window.py:127
 msgid "Zoek op album of artiest"
 msgstr ""
 
-#: liner/ui/window.py:136
+#: liner/ui/window.py:137
 msgid "Kies één of meer mappen met muziek (ook op een netwerkschijf) of koppel je Jellyfin-server."
 msgstr ""
 
-#: liner/ui/window.py:139
+#: liner/ui/window.py:140
 msgid "Mappen kiezen…"
 msgstr ""
 
-#: liner/ui/window.py:142
+#: liner/ui/window.py:143
 msgid "Jellyfin koppelen…"
 msgstr ""
 
-#: liner/ui/window.py:164
+#: liner/ui/window.py:165
 msgid "Start"
 msgstr ""
 
-#: liner/ui/window.py:167
+#: liner/ui/window.py:168
 msgid "Artiesten"
 msgstr ""
 
-#: liner/ui/window.py:239
+#: liner/ui/window.py:244
 msgid "Bibliotheek bijwerken…"
 msgstr ""
 
-#: liner/ui/window.py:249
+#: liner/ui/window.py:254
 #, python-brace-format
 msgid "Niet bereikbaar: {source}"
 msgstr ""
 
-#: liner/ui/window.py:255
+#: liner/ui/window.py:260
 #, python-brace-format
 msgid "Bijwerken mislukt: {error}"
 msgstr ""
 
-#: liner/ui/window.py:263
+#: liner/ui/window.py:268
 #, python-brace-format
 msgid "Jellyfin: {n} nummers"
 msgstr ""
 
-#: liner/ui/window.py:263
+#: liner/ui/window.py:268
 #, python-brace-format
 msgid "Mappen: {n} bestanden"
 msgstr ""
 
-#: liner/ui/window.py:295
+#: liner/ui/window.py:300
 #, python-brace-format
 msgid "{name} staat niet in je bibliotheek"
 msgstr ""

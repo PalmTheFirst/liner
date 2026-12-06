@@ -9,7 +9,6 @@ import colorsys
 
 from gi.repository import Adw, Gdk, GLib, Graphene, Gsk, Gtk
 
-
 # ------------------------------------------------------------------- berekenen
 
 
@@ -134,6 +133,8 @@ def _hex(h, l, s):
 
 def _reload(*_args):
     """Alle accentregels opnieuw, voor het huidige thema (licht of donker)."""
+    if _provider is None:
+        return
     dark = Adw.StyleManager.get_default().get_dark()
     css = []
     for name, (h, _l, s) in _accents.items():

@@ -7,8 +7,8 @@ from gi.repository import Adw, Gio, GLib, GObject, Gtk, Pango
 from ..core import discover, wiki
 from ..i18n import _, format_number, ngettext
 from . import look
-from .widgets import Shelf, album_card, cover_image
 from .utils import format_time, run_async
+from .widgets import Shelf, album_card, cover_image
 from .wikicard import WikiCard, web_info_enabled
 
 

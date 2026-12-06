@@ -1,12 +1,13 @@
 """Afspelen met GStreamer (playbin3), met wachtrij, willekeurig en herhalen. Werkt zonder GTK."""
 
 import random
+from typing import ClassVar
 
 from gi.repository import GLib, GObject, Gst
 
 
 class Player(GObject.Object):
-    __gsignals__ = {
+    __gsignals__: ClassVar[dict] = {
         "track-changed": (GObject.SignalFlags.RUN_FIRST, None, ()),
         "state-changed": (GObject.SignalFlags.RUN_FIRST, None, ()),
         "queue-changed": (GObject.SignalFlags.RUN_FIRST, None, ()),

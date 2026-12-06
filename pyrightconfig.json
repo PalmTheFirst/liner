@@ -1,0 +1,16 @@
+{
+  "typeCheckingMode": "standard",
+  "pythonVersion": "3.12",
+  "stubPath": "typings",
+  "exclude": ["build-dir", "repo", ".flatpak-builder", "_build", "**/__pycache__"],
+  "executionEnvironments": [
+    {
+      "root": "tests",
+      "extraPaths": ["."],
+      "reportOptionalSubscript": "none",
+      "reportOptionalMemberAccess": "none",
+      "reportArgumentType": "none"
+    },
+    {"root": "."}
+  ]
+}

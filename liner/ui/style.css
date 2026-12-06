@@ -284,3 +284,12 @@ avatar.cover-shadow {
 .check-ours {
   opacity: 0.8;
 }
+
+.check-tag-good {
+  font-size: 0.75em;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  color: var(--success-color);
+  background-color: alpha(var(--success-color), 0.14);
+}

@@ -8,8 +8,8 @@ from gi.repository import Adw, GLib, Gtk, Pango
 from ..core import discover
 from ..i18n import _, join_and, ngettext
 from . import look
-from .widgets import Shelf, album_card, cover_image
 from .utils import run_async
+from .widgets import Shelf, album_card, cover_image
 
 
 def esc(text):

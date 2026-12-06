@@ -12,8 +12,8 @@ from gi.repository import Adw, GLib, Gtk, Pango
 
 from ..core import checker, fixer
 from ..i18n import _, ngettext
-from .mbview import FIELDS, esc, open_uri, release_line, versions_button
 from . import writetarget
+from .mbview import FIELDS, esc, open_uri, release_line, versions_button
 from .utils import run_async
 from .widgets import cover_image
 
@@ -80,7 +80,7 @@ class AlbumCheckPage(Adw.NavigationPage):
         self.app = window.app
         self.album = album
         self.key = album["album_key"]
-        self.result = None
+        self.result: dict | None = None
         self.lines = []
         self._admin = None        # Jellyfin-beheerder? None = nog niet bekend
         self._busy = False
@@ -139,7 +139,7 @@ class AlbumCheckPage(Adw.NavigationPage):
         def work():
             result = checker.check_album(self.app.library, self.key)
             admin = self._admin
-            if need_admin:
+            if need_admin and client is not None:
                 try:
                     admin = client.is_admin()
                 except Exception:  # noqa: BLE001 - dan maar niet aanpassen op de server
@@ -167,6 +167,8 @@ class AlbumCheckPage(Adw.NavigationPage):
         return all(self._routes.get(key) is not None for key in option["refs"])
 
     def _compute_routes(self):
+        if not self.result:
+            return
         comparison = self.result["comparison"]
         keys = [(t["source"], t["ref"]) for t in comparison["tracks"]] + \
             [(e["source"], e["ref"]) for e in comparison["extra"]]

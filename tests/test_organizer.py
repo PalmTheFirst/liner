@@ -78,7 +78,8 @@ class OrganizeTest(unittest.TestCase):
         before = inventory(self.root)
         self.library.record_play(self.library.tracks_in("folder", self.root)[0]["id"], 1.0)
         plan = organizer.plan(self.library, self.root)
-        moved, failed, journal = organizer.execute(self.library, plan)
+        moved, failed, journal, stuck = organizer.execute(self.library, plan)
+        self.assertEqual(stuck, [])
         self.assertEqual(failed, [])
         self.assertEqual(moved, 7)   # 4 nummers, 1 songtekst, 2 afbeeldingen
         self.assertEqual(len(inventory(self.root)), len(before))
@@ -94,6 +95,38 @@ class OrganizeTest(unittest.TestCase):
         self.assertEqual(inventory(self.root), before)
         self.assertIsNone(organizer.last_journal())
         self.assertTrue(all(os.path.exists(t["ref"]) for t in self.library.tracks_in("folder", self.root)))
+
+    def test_existing_empty_folders_are_cleaned(self):
+        os.makedirs(os.path.join(self.root, "1978 - Toto"))
+        os.makedirs(os.path.join(self.root, "Old", "Scans"))
+        plan = organizer.plan(self.library, self.root)
+        self.assertEqual(sorted(os.path.relpath(d, self.root) for d in plan["empty"]), ["1978 - Toto", "Old"])
+        _moved, failed, _journal, stuck = organizer.execute(self.library, plan)
+        self.assertEqual((failed, stuck), ([], []))
+        self.assertFalse(os.path.exists(os.path.join(self.root, "1978 - Toto")))
+        self.assertFalse(os.path.exists(os.path.join(self.root, "Old")))
+
+    def test_tags_fixed_first_are_undone_too(self):
+        from liner.core import fixer
+        path = next(t["ref"] for t in self.library.tracks_in("folder", self.root) if t["title"] == "Fire Your Guns")
+        fixes = {("folder", path): {"title": "Fire Your Guns!", "year": 1991}}
+        _n, failed, tag_undo = fixer.apply(self.library, None, fixes)
+        self.assertEqual(failed, [])
+
+        def adjust(track):
+            track.update(fixes.get(("folder", track["ref"]), {}))
+            return track
+
+        plan = organizer.plan(self.library, self.root, adjust)
+        targets = {os.path.basename(b) for a in plan["albums"] for _x, b in a["moves"]}
+        self.assertIn("02. Fire Your Guns!.flac", targets)
+        _moved, failed, journal, _stuck = organizer.execute(self.library, plan, tag_undo=tag_undo)
+        self.assertEqual(failed, [])
+
+        _count, failed = organizer.undo(self.library, journal)
+        self.assertEqual(failed, [])
+        self.assertEqual(mutagen.File(path, easy=True)["title"], ["Fire Your Guns"])   # tag ook terug
+        self.assertEqual(mutagen.File(path, easy=True)["date"], ["1990"])
 
 
 if __name__ == "__main__":

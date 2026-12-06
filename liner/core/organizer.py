@@ -104,8 +104,11 @@ def _inside(path, root):
     return os.path.commonpath([os.path.abspath(path), root]) == root
 
 
-def plan(library, root):
+def plan(library, root, adjust=None):
     """Wat er waarheen gaat, zonder iets te verplaatsen.
+
+    adjust(track) → track: de namen zoals ze worden ná het gelijk maken met MusicBrainz
+    (zie OrganizePage); zonder adjust gelden de tags zoals ze nu zijn.
 
     Geeft een dict:
       albums:   [{key, title, artist, old_dirs, new_dir, moves: [(oud, nieuw)], extras: [(oud, nieuw)]}]
@@ -116,6 +119,8 @@ def plan(library, root):
     """
     root = os.path.abspath(root)
     tracks = [t for t in library.tracks_in(SOURCE, root) if _inside(t["ref"], root)]
+    if adjust:
+        tracks = [adjust(dict(t)) for t in tracks]
     by_album = defaultdict(list)
     for t in tracks:
         by_album[album_key(t.get("album"), t.get("album_artist"), t.get("artist"))].append(t)
@@ -194,7 +199,15 @@ def plan(library, root):
                 path = os.path.abspath(os.path.join(dirpath, name))
                 if path not in audio and path not in claimed:
                     left.append(path)
-    return {"root": root, "albums": albums, "left": sorted(left), "unchanged": unchanged, "skipped": sorted(skipped)}
+    # Lege mappen die er al stonden (bijv. van een eerdere ordening) ook opruimen.
+    empty = []
+    for dirpath, dirs, files in os.walk(root, topdown=False):
+        if os.path.abspath(dirpath) != root and not files and all(
+                os.path.join(dirpath, d) in empty for d in dirs):
+            empty.append(dirpath)
+    empty = [d for d in empty if not any(_inside(d, e) and d != e for e in empty)]   # alleen de bovenste
+    return {"root": root, "albums": albums, "left": sorted(left), "unchanged": unchanged,
+            "skipped": sorted(skipped), "empty": sorted(empty)}
 
 
 def _unique(target, source, targets):
@@ -235,10 +248,12 @@ def last_journal():
     return os.path.join(journal_dir(), names[-1]) if names else None
 
 
-def execute(library, the_plan, progress=None, cancelled=lambda: False):
+def execute(library, the_plan, progress=None, cancelled=lambda: False, tag_undo=None):
     """Blokkerend. Verplaatst alles volgens het plan en werkt de bibliotheek bij.
 
-    Geeft (verplaatst, mislukt [(pad, fout)], pad van het logboek) terug.
+    tag_undo: als vooraf tags zijn aangepast (fixer.apply), het plan om die terug te zetten;
+    het komt in het logboek, zodat 'ongedaan maken' ook de tags terugzet.
+    Geeft (verplaatst, mislukt [(pad, fout)], pad van het logboek, achtergebleven mappen) terug.
     """
     root = the_plan["root"]
     moves = [(a, b) for album in the_plan["albums"] for a, b in album["moves"] + album["extras"]
@@ -246,7 +261,7 @@ def execute(library, the_plan, progress=None, cancelled=lambda: False):
     journal = os.path.join(journal_dir(), time.strftime("organize-%Y%m%d-%H%M%S.json"))
     os.makedirs(journal_dir(), exist_ok=True)
     done, failed = [], []
-    old_dirs = {os.path.dirname(a) for a, _b in moves}
+    old_dirs = {os.path.dirname(a) for a, _b in moves} | set(the_plan.get("empty") or [])
 
     # Eerst naar een tijdelijke naam als het doel nu nog door een ander bestand bezet is
     # (bijv. '01. A.flac' en '02. B.flac' die van plek wisselen).
@@ -261,7 +276,9 @@ def execute(library, the_plan, progress=None, cancelled=lambda: False):
 
     def save():
         with open(journal + ".tmp", "w", encoding="utf-8") as f:
-            json.dump({"root": root, "moves": done}, f, ensure_ascii=False, indent=1)
+            json.dump({"root": root, "moves": done,
+                       "tags": [[source, ref, fields] for (source, ref), fields in (tag_undo or {}).items()]},
+                      f, ensure_ascii=False, indent=1)
         os.replace(journal + ".tmp", journal)
 
     second = []
@@ -289,11 +306,13 @@ def execute(library, the_plan, progress=None, cancelled=lambda: False):
         except OSError as e:
             failed.append((original, str(e)))
 
+    if tag_undo and not done:
+        save()   # alleen tags aangepast: toch een logboek, om ze terug te kunnen zetten
     _update_library(library, [(a, b) for a, b in done])
-    _remove_empty(old_dirs, root)
-    if not done and os.path.exists(journal):
+    remaining = _remove_empty(old_dirs, root)
+    if not done and not tag_undo and os.path.exists(journal):
         os.remove(journal)
-    return len(done), failed, journal if done else None
+    return len(done), failed, journal if (done or tag_undo) else None, remaining
 
 
 def undo(library, journal, progress=None):
@@ -301,6 +320,7 @@ def undo(library, journal, progress=None):
     with open(journal, encoding="utf-8") as f:
         data = json.load(f)
     root, moves = data["root"], data["moves"]
+    tags = {(source, ref): fields for source, ref, fields in data.get("tags") or []}
     done, failed = [], []
     new_dirs = {os.path.dirname(b) for _a, b in moves}
     for n, (a, b) in enumerate(reversed(moves)):
@@ -313,6 +333,11 @@ def undo(library, journal, progress=None):
             failed.append((b, str(e)))
     _update_library(library, done)
     _remove_empty(new_dirs, root)
+    if tags:
+        # Pas na het terugzetten van de bestanden: de tags horen bij de oude paden.
+        from . import fixer
+        _count, tag_failed, _redo = fixer.apply(library, None, tags)
+        failed += [(ref, message) for _source, ref, message in tag_failed]
     if not failed:
         os.replace(journal, journal + ".undone")
     return len(done), failed
@@ -334,15 +359,32 @@ def _update_library(library, moves):
     library.move_refs(SOURCE, audio)
 
 
-def _remove_empty(dirs, root):
-    """Mappen die leeg zijn geraakt opruimen, van diep naar ondiep, nooit de hoofdmap zelf."""
+def _remove_empty(dirs, root, attempts=3):
+    """Mappen die leeg zijn geraakt opruimen, van diep naar ondiep, nooit de hoofdmap zelf.
+
+    Een netwerkschijf meldt een map soms nog even als niet leeg: dan een paar keer opnieuw.
+    Geeft de lege mappen terug die toch zijn blijven staan.
+    """
     candidates = set()
     for d in dirs:
         while d and _inside(d, root) and os.path.abspath(d) != os.path.abspath(root):
             candidates.add(d)
             d = os.path.dirname(d)
+    # Ook lege submappen (een lege 'Scans' houdt anders de bovenliggende map vast).
+    for d in list(candidates):
+        for dirpath, _dirs, _files in os.walk(d):
+            candidates.add(dirpath)
+    stuck = []
     for d in sorted(candidates, key=len, reverse=True):
-        try:
-            os.rmdir(d)
-        except OSError:
-            pass   # niet leeg (of al weg)
+        for attempt in range(attempts):
+            try:
+                if not os.path.isdir(d) or os.listdir(d):
+                    break   # al weg, of er staat nog iets in dat blijft
+                os.rmdir(d)
+                break
+            except OSError:
+                if attempt == attempts - 1:
+                    stuck.append(d)
+                else:
+                    time.sleep(0.7)
+    return stuck

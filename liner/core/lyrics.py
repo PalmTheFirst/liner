@@ -22,7 +22,7 @@ MISS_TTL = 3 * 86400
 CACHE_VERSION = 1
 
 _TIMESTAMP = re.compile(r"\[(\d+):(\d+(?:[.:]\d+)?)\]")
-_JUNK = re.compile(r"(https?://|www\.|t\.me/|\.com\b|\.net\b|lyrics? (by|from)|lrc maker)", re.I)
+_JUNK = re.compile(r"(https?://|www\.|t\.me/|\.com\b|\.net\b|lyrics? (by|from)|lrc maker)", re.IGNORECASE)
 
 
 def _cache_path(key):
@@ -87,7 +87,7 @@ def from_text(text, source):
     if _meaningful(synced):
         return {"synced": True, "lines": synced, "source": source}
     plain = _clean([(None, line.strip()) for line in text.splitlines()
-                    if not re.match(r"^\[[a-z]+:.*\]$", line.strip(), re.I)])
+                    if not re.match(r"^\[[a-z]+:.*\]$", line.strip(), re.IGNORECASE)])
     if _meaningful(plain):
         return {"synced": False, "lines": plain, "source": source}
     return None

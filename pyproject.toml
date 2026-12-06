@@ -1,0 +1,7 @@
+# Alleen instellingen voor ontwikkelhulpmiddelen. Liner zelf wordt met Meson gebouwd (zie meson.build);
+# de instellingen voor (based)pyright staan in pyrightconfig.json.
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["build-dir", "repo", ".flatpak-builder", "_build", "typings"]

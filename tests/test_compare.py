@@ -66,3 +66,21 @@ class CompareTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CreditAndFitTest(unittest.TestCase):
+    def test_canonical_artist_name(self):
+        from liner.core.musicbrainz import credit
+        self.assertEqual(credit([{"name": "gigi", "artist": {"name": "Gigi Perez"}, "joinphrase": ""}]), "Gigi Perez")
+        self.assertEqual(credit([{"name": "The Black Keys", "artist": {"name": "The Black Keys"}, "joinphrase": " feat. "},
+                                 {"name": "Beck", "artist": {"name": "Beck"}}]), "The Black Keys feat. Beck")
+
+    def test_single_track_of_album_is_still_confident(self):
+        from liner.core.musicbrainz import fit
+        rel = {"title": "Words of Prey", "artist": "Dead Man's Eyes",
+               "tracks": [{"disc": 1, "number": n, "title": f"Song {n}", "length": 200} for n in range(1, 10)]}
+        rel["tracks"][6]["title"] = "two dozen eyes"
+        mine = [{"title": "two dozen eyes", "track_no": 7, "disc_no": 1, "duration": 200}]
+        self.assertGreaterEqual(fit(mine, rel, "words of prey [2018]", "dead man's eyes"), 85)
+        other = dict(rel, title="Something Else", artist="Somebody")
+        self.assertLess(fit(mine, other, "words of prey [2018]", "dead man's eyes"), 85)

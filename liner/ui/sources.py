@@ -6,7 +6,6 @@ from ..core.sources.jellyfin import AuthError, JellyfinClient, ServerNotFound
 from ..i18n import _
 from .utils import run_async
 
-
 NETWORK_SCHEMES = ("smb", "sftp", "nfs", "afp", "dav", "davs", "ftp", "ftps")
 
 
