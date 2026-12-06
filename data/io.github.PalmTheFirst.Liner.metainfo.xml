@@ -43,6 +43,20 @@
     <color type="primary" scheme_preference="dark">#5c3a1e</color>
   </branding>
   <releases>
+    <release version="0.2.0" date="2026-12-06">
+      <description>
+        <p>Compare and fix your tags, organise your files, and read about what you hear.</p>
+        <ul>
+          <li>Album overview next to MusicBrainz with every difference highlighted, and Fix to take them over</li>
+          <li>Choose where changes are saved: in the music files (also on a network drive) or in Jellyfin</li>
+          <li>Undo right after fixing tags or organising files</li>
+          <li>Organise files into Artist / (Year) Album [quality] / 01. Title folders</li>
+          <li>Background stories from Wikipedia about the track, the album and the artist</li>
+          <li>Now Playing panel like in Gelei, smoother scrolling, and an English translation</li>
+          <li>Tags in WAV and AIFF files are read and written; titles and numbers can come from the file name</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.1.0" date="2026-11-22">
       <description>
         <p>First version.</p>
