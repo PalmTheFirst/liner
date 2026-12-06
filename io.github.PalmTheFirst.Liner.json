@@ -12,7 +12,9 @@
         "--socket=pulseaudio",
         "--device=dri",
         "--talk-name=org.gtk.vfs.*",
-        "--filesystem=xdg-run/gvfsd"
+        "--filesystem=xdg-run/gvfsd",
+        "--filesystem=xdg-run/gvfs",
+        "--filesystem=xdg-music"
     ],
     "cleanup" : [
         "/include",

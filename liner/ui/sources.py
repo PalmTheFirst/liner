@@ -1,16 +1,35 @@
 """Bronnen toevoegen: mappen kiezen en inloggen op Jellyfin."""
 
-from gi.repository import Adw, GLib, Gtk
+from gi.repository import Adw, Gio, GLib, Gtk
 
 from ..core.sources.jellyfin import AuthError, JellyfinClient, ServerNotFound
 from ..i18n import _
 from .utils import run_async
 
 
-def choose_folders(parent, app, on_added=None):
-    """Systeemkiezer voor één of meer mappen. In de Flatpak geeft het portaal de app
-    blijvend toegang tot de gekozen mappen, ook op een aangekoppelde netwerkschijf."""
+NETWORK_SCHEMES = ("smb", "sftp", "nfs", "afp", "dav", "davs", "ftp", "ftps")
+
+
+def network_mounts():
+    """Netwerkschijven die nu in GNOME (Bestanden) gekoppeld zijn: [(naam, pad, uri)]."""
+    found = []
+    for mount in Gio.VolumeMonitor.get().get_mounts():
+        root = mount.get_root()
+        if root.get_uri_scheme() in NETWORK_SCHEMES and root.get_path():
+            found.append((mount.get_name(), root.get_path(), root.get_uri()))
+    return found
+
+
+def choose_folders(parent, app, on_added=None, initial=None):
+    """Systeemkiezer voor één of meer mappen, op deze computer of op een gekoppelde netwerkschijf.
+
+    initial: pad waar de kiezer begint (bijv. de hoofdmap van een netwerkschijf); anders de
+    map Muziek. In de Flatpak geeft het portaal de app blijvend toegang tot de gekozen mappen.
+    """
     dialog = Gtk.FileDialog(title=_("Muziekmappen kiezen"), modal=True)
+    start = initial or GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_MUSIC)
+    if start:
+        dialog.set_initial_folder(Gio.File.new_for_path(start))
 
     def done(_dialog, result):
         try:

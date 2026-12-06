@@ -169,6 +169,54 @@ class Library:
             self._db.execute("INSERT INTO checks (album_key, chosen) VALUES (?, ?) "
                              "ON CONFLICT (album_key) DO UPDATE SET chosen = excluded.chosen", (key, release_id))
 
+    def move_check(self, old_key, new_key):
+        """Albumtitel of -artiest aangepast: de gekozen release gaat mee naar de nieuwe sleutel."""
+        if old_key == new_key:
+            return
+        with self._lock, self._db:
+            self._db.execute("DELETE FROM checks WHERE album_key = ? AND EXISTS "
+                             "(SELECT 1 FROM checks WHERE album_key = ?)", (new_key, old_key))
+            self._db.execute("UPDATE checks SET album_key = ? WHERE album_key = ?", (new_key, old_key))
+
+    def tracks_in(self, source, folder):
+        """Alle nummers van een bron onder een map."""
+        prefix = folder.rstrip("/\\")
+        with self._lock:
+            rows = self._db.execute("SELECT * FROM tracks WHERE source = ? AND substr(ref, 1, ?) IN (?, ?)",
+                                    (source, len(prefix) + 1, prefix + "/", prefix + "\\"))
+            return [dict(r) for r in rows]
+
+    def move_refs(self, source, moves):
+        """Bestanden zijn verplaatst: [(oud pad, nieuw pad)]. Luistergegevens blijven staan."""
+        with self._lock, self._db:
+            for old, new in moves:
+                self._db.execute("DELETE FROM tracks WHERE source = ? AND ref = ? AND ? != ?", (source, new, old, new))
+                self._db.execute("UPDATE tracks SET ref = ? WHERE source = ? AND ref = ?", (new, source, old))
+
+    def counterpart(self, source, ref, other):
+        """Hetzelfde nummer in een andere bron (bijv. het bestand bij een Jellyfin-item), of None.
+
+        Gekoppeld op album, schijf, tracknummer en titel; lukt dat niet, dan op album en titel.
+        """
+        track = self.find(source, ref)
+        if not track:
+            return None
+        with self._lock:
+            rows = [dict(r) for r in self._db.execute(
+                "SELECT * FROM tracks WHERE source = ? AND album_key = ?", (other, track["album_key"]))]
+        title = (track["title"] or "").casefold()
+        exact = [r for r in rows if (r["disc_no"] or 1) == (track["disc_no"] or 1)
+                 and r["track_no"] == track["track_no"] and (r["title"] or "").casefold() == title]
+        if len(exact) == 1:
+            return exact[0]
+        loose = [r for r in rows if (r["title"] or "").casefold() == title]
+        return loose[0] if len(loose) == 1 else None
+
+    def find(self, source, ref):
+        with self._lock:
+            row = self._db.execute("SELECT * FROM tracks WHERE source = ? AND ref = ?", (source, ref)).fetchone()
+        return dict(row) if row else None
+
     def check(self, key):
         with self._lock:
             row = self._db.execute("SELECT * FROM checks WHERE album_key = ?", (key,)).fetchone()

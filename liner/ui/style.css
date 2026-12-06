@@ -270,3 +270,17 @@ avatar.cover-shadow {
 .wiki-source {
   font-size: 0.9em;
 }
+
+/* Controle: één album naast MusicBrainz */
+
+.check-tag {
+  font-size: 0.75em;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background-color: alpha(currentColor, 0.1);
+}
+
+.check-ours {
+  opacity: 0.8;
+}

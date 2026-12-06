@@ -31,6 +31,38 @@ def open_uri(widget, uri):
     Gtk.UriLauncher.new(uri).launch(widget.get_root(), None, None)
 
 
+def versions_button(window, key, result, on_change):
+    """Knop met een keuzelijst van andere versies (persingen) van dit album."""
+    listbox = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE, css_classes=["navigation-sidebar"])
+    current = result["release"]["id"]
+    if result.get("chosen"):
+        auto = Adw.ActionRow(title=_("Automatisch kiezen"), activatable=True)
+        auto.release_id = None
+        listbox.append(auto)
+    for c in result["candidates"][:25]:
+        row = Adw.ActionRow(title=esc(f"{c['artist']} – {c['title']}"), subtitle=esc(release_line(c)),
+                            activatable=True)
+        row.release_id = c["id"]
+        if c["id"] == current:
+            row.add_suffix(Gtk.Image(icon_name="object-select-symbolic"))
+        listbox.append(row)
+    scrolled = Gtk.ScrolledWindow(child=listbox, propagate_natural_height=True, max_content_height=420,
+                                  min_content_width=380, hscrollbar_policy=Gtk.PolicyType.NEVER)
+    popover = Gtk.Popover(child=scrolled)
+    button = Gtk.MenuButton(icon_name="view-more-symbolic", tooltip_text=_("Andere versie kiezen"),
+                            popover=popover, valign=Gtk.Align.CENTER, css_classes=["flat"],
+                            sensitive=bool(result["candidates"]))
+
+    def chosen(_list, row):
+        popover.popdown()
+        if row.release_id != current or row.release_id is None:
+            window.app.library.choose_release(key, row.release_id)
+            on_change()
+
+    listbox.connect("row-activated", chosen)
+    return button
+
+
 # --------------------------------------------------------------- albumpagina
 
 
@@ -126,6 +158,14 @@ class MusicBrainzSection(Gtk.Box):
             for d in t["diffs"]:
                 (minor if d["kind"] == "minor" else different).append((t, d))
 
+        if different or minor:
+            review = Adw.PreferencesGroup()
+            row = Adw.ButtonRow(title=_("Alle verschillen bekijken en gelijk maken"),
+                                end_icon_name="go-next-symbolic")
+            row.connect("activated", lambda *_: self.window.open_album_check(self.album))
+            review.add(row)
+            self.details.append(review)
+
         if not different and not minor and not comparison["missing"] and not comparison["extra"]:
             ok = Adw.PreferencesGroup()
             done = Adw.ActionRow(title=_("Je tags komen overeen met MusicBrainz"))
@@ -182,35 +222,7 @@ class MusicBrainzSection(Gtk.Box):
         return row
 
     def _versions_button(self, result):
-        """Keuzelijst met andere versies (persingen) van dit album."""
-        listbox = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE, css_classes=["navigation-sidebar"])
-        current = result["release"]["id"]
-        if result.get("chosen"):
-            auto = Adw.ActionRow(title=_("Automatisch kiezen"), activatable=True)
-            auto.release_id = None
-            listbox.append(auto)
-        for c in result["candidates"][:25]:
-            row = Adw.ActionRow(title=esc(f"{c['artist']} – {c['title']}"), subtitle=esc(release_line(c)),
-                                activatable=True)
-            row.release_id = c["id"]
-            if c["id"] == current:
-                row.add_suffix(Gtk.Image(icon_name="object-select-symbolic"))
-            listbox.append(row)
-        scrolled = Gtk.ScrolledWindow(child=listbox, propagate_natural_height=True, max_content_height=420,
-                                      min_content_width=380, hscrollbar_policy=Gtk.PolicyType.NEVER)
-        popover = Gtk.Popover(child=scrolled)
-        button = Gtk.MenuButton(icon_name="view-more-symbolic", tooltip_text=_("Andere versie kiezen"),
-                                popover=popover, valign=Gtk.Align.CENTER, css_classes=["flat"],
-                                sensitive=bool(result["candidates"]))
-
-        def chosen(_list, row):
-            popover.popdown()
-            if row.release_id != current or row.release_id is None:
-                self.window.app.library.choose_release(self.album["album_key"], row.release_id)
-                self.run()
-
-        listbox.connect("row-activated", chosen)
-        return button
+        return versions_button(self.window, self.album["album_key"], result, self.run)
 
 
 # ------------------------------------------------------------- controlepagina
@@ -233,12 +245,13 @@ class ChecksPage(Adw.NavigationPage):
         self.progress = Gtk.ProgressBar(visible=False, css_classes=["osd"])
         self.summary = Gtk.Label(xalign=0, wrap=True, css_classes=["dim-label"])
         self.list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE, css_classes=["boxed-list"])
-        self.list.connect("row-activated", lambda _l, row: window.open_album(row.album))
+        self.list.connect("row-activated", lambda _l, row: window.open_album_check(row.album))
 
         content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_top=24, margin_bottom=24,
                           margin_start=16, margin_end=16)
         content.append(Gtk.Label(label=_("Liner zoekt elk album op MusicBrainz en vergelijkt de titels, "
-                                         "nummers en jaartallen met jouw tags. Er wordt niets aangepast."),
+                                         "nummers en jaartallen met jouw tags. Klik op een album om alle "
+                                         "verschillen te zien en ze over te nemen."),
                                  xalign=0, wrap=True))
         content.append(self.summary)
         content.append(self.list)

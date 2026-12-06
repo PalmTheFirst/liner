@@ -5,7 +5,9 @@ import os
 import re
 
 import mutagen
+from mutagen.easyid3 import EasyID3
 from mutagen.flac import Picture
+from mutagen.id3 import ID3
 
 AUDIO_EXTENSIONS = {".mp3", ".flac", ".ogg", ".oga", ".opus", ".m4a", ".mp4", ".aac", ".alac",
                     ".wav", ".aif", ".aiff", ".ape", ".wv", ".wma", ".mpc", ".dsf"}
@@ -51,24 +53,62 @@ def _year(text):
     return int(match.group(1)) if match else None
 
 
+def open_easy(path):
+    """Het bestand met 'easy'-tags (title, artist, album …), voor elk formaat.
+
+    mutagen kent geen easy-modus voor ID3 in WAV en AIFF; dan geeft het gewone ID3-frames
+    (TIT2, TPE1 …) terug. Die worden hier in dezelfde easy-weergave gezet als bij MP3, zodat
+    lezen en schrijven overal op dezelfde manier werkt. Opslaan gaat via file.save().
+    """
+    file = mutagen.File(path, easy=True)
+    if file is not None:
+        attach_easy(file)
+    return file
+
+
+def attach_easy(file):
+    """file.easy_tags zetten (opnieuw na file.add_tags())."""
+    if isinstance(file.tags, ID3) and not isinstance(file.tags, EasyID3):
+        view = EasyID3()
+        view._EasyID3__id3 = file.tags   # dezelfde frames; file.save() schrijft ze weg
+        file.easy_tags = view
+    else:
+        file.easy_tags = file.tags
+
+
+# '01 Titel', '01. Titel', '01 - Titel', '1-01 Titel' (schijf-nummer)
+_FILENAME = re.compile(r"^\s*(?:(\d{1,2})[-.](?=\d))?(\d{1,3})(?:\s*[.\-_)]\s*|\s+)(.+)$")
+
+
+def from_filename(name):
+    """(schijf, nummer, titel) uit een bestandsnaam zonder extensie, of (None, None, naam)."""
+    match = _FILENAME.match(name)
+    if not match:
+        return None, None, name
+    disc, number, title = match.groups()
+    return (int(disc) if disc else None), int(number), title.strip()
+
+
 def read(path):
     """Tags en kwaliteit van één bestand als dict, of None als het geen leesbaar audiobestand is."""
     try:
-        easy = mutagen.File(path, easy=True)
+        easy = open_easy(path)
     except Exception:  # noqa: BLE001 - kapotte bestanden overslaan
         return None
     if easy is None:
         return None
-    tags = easy.tags
+    tags = easy.easy_tags
     info = easy.info
     name = os.path.splitext(os.path.basename(path))[0]
+    # Zonder titel of tracknummer in de tags: uit de bestandsnaam ('01 Titel.wav').
+    file_disc, file_number, file_title = from_filename(name)
     track = {
-        "title": _first(tags, "title") or name,
+        "title": _first(tags, "title") or file_title,
         "artist": _first(tags, "artist"),
         "album": _first(tags, "album"),
         "album_artist": _first(tags, "albumartist", "album artist", "album_artist"),
-        "track_no": _number(_first(tags, "tracknumber")),
-        "disc_no": _number(_first(tags, "discnumber")),
+        "track_no": _number(_first(tags, "tracknumber")) or file_number,
+        "disc_no": _number(_first(tags, "discnumber")) or file_disc,
         "year": _year(_first(tags, "date", "originaldate", "year")),
         "genre": _first(tags, "genre"),
         "duration": float(getattr(info, "length", 0) or 0),

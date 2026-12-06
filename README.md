@@ -12,8 +12,10 @@ Available in English and Dutch.
 ## Features
 
 - **Sources** (Preferences → Library), separately or combined:
-  - **Folders**: choose one or more folders, also on a network drive. Only new or changed files are
-    read again. If the drive is briefly unmounted, your library stays intact and is updated on the
+  - **Folders**: choose one or more folders, on this computer or on a network drive (SMB, NFS, SFTP …).
+    Network drives that are already connected in GNOME Files are listed in Preferences with a
+    *Choose Folder…* button; connect another one in Files via *Other Locations*. Only new or changed
+    files are read again. If the drive is briefly unmounted, your library stays intact and is updated on the
     next scan.
   - **Jellyfin**: sign in to your server (10.9 or newer); the original file is streamed, without
     transcoding. Your password is never stored, only the access token.
@@ -51,25 +53,43 @@ Available in English and Dutch.
 - **Artist pages** (*Artists* tab, or click an artist name): photo (from Jellyfin or Deezer) as a
   blurred background, popular tracks, albums and *Similar artists* (artists from your own library
   first, then new suggestions)
+- **Organise files** (main menu): puts the music in your folders into one structure based on the tags,
+  `Artist/(Year) Album [24bit-96kHz] FLAC/01. Title.flac` (`1-01. Title.flac` for multi-disc
+  albums). You first see exactly what moves where; covers, scans, `.lrc` lyrics, `.cue` and other
+  files in an album folder move along, folders left empty are removed, and everything can be undone
+  (also later: every move is logged first). Albums without album or artist tags stay where they are.
+  Names are made safe for SMB/Windows drives. Note that Jellyfin sees moved files as new tracks
 - Playback with a queue, gapless, shuffle and repeat; space = play/pause
 - Update the library: Ctrl+R or F5 (also happens at startup)
-- **Compare with MusicBrainz** (read-only; nothing is changed):
+- **Compare with MusicBrainz** and fix your tags:
   - on every album page: which release it is (with a link to musicbrainz.org), how certain Liner
     is, and where your tags differ: titles, track numbers, artist, album title, year of first release
   - missing tracks, and tracks that are not on the release (bonus tracks, another version)
   - differences that are only spelling (capitalisation, ’ or ', “feat.” in the title instead of the
     artist) are listed separately, so the real differences stand out
   - wrong version picked? Choose another release via ⋮; Liner remembers it
-  - the **Check** page (button at the top left): all albums with their status, and *Check everything*
+  - the **Check** page (button at the top left): all albums with their status, and *Check everything*.
+    Click an album for an overview of the whole album next to the MusicBrainz release: every track,
+    with the exact characters that differ highlighted
+  - **Fix**: tick the differences you want to take over and press *Fix*. You choose where the
+    changes are saved (Preferences → Changes, or at the top of the album overview):
+    - *The music files*: the tags are written into the files themselves (FLAC, MP3, Ogg, MP4, WAV,
+      AIFF …), on this computer or on your network drive. This is permanent; Jellyfin and other
+      players see it after their next scan
+    - *Jellyfin*: only the Jellyfin database is changed, the files stay as they are (requires an
+      administrator account; a full rescan may bring back the tags from the files)
+    - *Automatic* (default): the files when Liner can reach them through your music folders,
+      otherwise Jellyfin
+
+    The confirmation shows what changes and where. Liner can also add the MusicBrainz IDs and fill in
+    missing tags (e.g. titles that are only in the file name). Afterwards you can still *Undo*
   - albums without a MusicBrainz ID are looked up by title and artist, also with differing names
     ("ACDC" ↔ "AC/DC", "[Disc 1]", "(50th Anniversary)", "b/w"), and the release whose titles,
     order and track lengths fit best is chosen
 
 ## Plans
 
-1. **Apply corrections** from the comparison: per difference or per album, in the files themselves
-   (mutagen) or on the Jellyfin server (requires an administrator account). After that: recognise
-   tracks with messy tags via an audio fingerprint (Chromaprint/AcoustID).
+1. Recognise tracks with messy tags via an audio fingerprint (Chromaprint/AcoustID).
 2. Playlists, MPRIS (media keys and the GNOME media controls).
 3. Windows version.
 4. Android app.

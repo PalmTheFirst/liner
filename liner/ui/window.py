@@ -75,7 +75,8 @@ class LinerWindow(Adw.ApplicationWindow):
         breakpoint.add_setter(self.playerbar.volume, "visible", False)
         self.add_breakpoint(breakpoint)
         for name, callback in (("now-playing", self._toggle_now_playing), ("lyrics", self._toggle_lyrics),
-                               ("hide-now-playing", lambda *_: self.close_now_playing())):
+                               ("hide-now-playing", lambda *_: self.close_now_playing()),
+                               ("organize", lambda *_: self.open_organize())):
             action = Gio.SimpleAction.new(name, None)
             action.connect("activate", callback)
             self.add_action(action)
@@ -112,6 +113,7 @@ class LinerWindow(Adw.ApplicationWindow):
         menu = Gio.Menu()
         section = Gio.Menu()
         section.append(_("Bibliotheek bijwerken"), "app.rescan")
+        section.append(_("Bestanden ordenen…"), "win.organize")
         section.append(_("Voorkeuren"), "app.preferences")
         menu.append_section(None, section)
         section = Gio.Menu()
@@ -266,6 +268,26 @@ class LinerWindow(Adw.ApplicationWindow):
 
     def open_album(self, album):
         self.nav.push(AlbumPage(self, album))
+
+    def open_organize(self):
+        from .organizeview import OrganizePage
+
+        existing = self.nav.find_page("organize")
+        if existing:
+            self.nav.pop_to_page(existing)
+            existing.load()
+        else:
+            self.nav.push(OrganizePage(self))
+
+    def open_album_check(self, album):
+        """Alle verschillen met MusicBrainz voor één album, met 'Gelijk maken'."""
+        from .checkview import AlbumCheckPage
+
+        existing = self.nav.find_page("check:" + album["album_key"])
+        if existing:
+            self.nav.pop_to_page(existing)
+        else:
+            self.nav.push(AlbumCheckPage(self, album))
 
     def open_artist(self, name):
         artist = self.app.library.artist(name)

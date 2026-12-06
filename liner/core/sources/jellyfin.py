@@ -115,6 +115,31 @@ class JellyfinClient:
             "startIndex": start, "limit": limit, "sortBy": "SortName",
         }) or {}
 
+    def is_admin(self):
+        """Mag deze gebruiker metadata aanpassen? (Alleen beheerders kunnen dat in Jellyfin.)"""
+        me = self._request("GET", "/Users/Me") or {}
+        return bool((me.get("Policy") or {}).get("IsAdministrator"))
+
+    def items(self, ids):
+        """Nummers opnieuw ophalen (in dezelfde vorm als audio_items)."""
+        found = []
+        ids = list(ids)
+        for i in range(0, len(ids), 100):
+            page = self._request("GET", "/Items", {
+                "userId": self.user_id, "ids": ",".join(ids[i:i + 100]),
+                "fields": "ProviderIds,MediaSources,DateCreated", "enableImages": "false", "enableUserData": "true",
+            }) or {}
+            found += page.get("Items") or []
+        return found
+
+    def item(self, item_id):
+        """Het volledige item, zoals de server het bij aanpassen terug wil krijgen."""
+        return self._request("GET", f"/Items/{item_id}", {"userId": self.user_id})
+
+    def update_item(self, item_id, item):
+        """Metadata van een item aanpassen. Vereist een beheerdersaccount; wijzigt de server."""
+        self._request("POST", f"/Items/{item_id}", json=item)
+
     def lyrics(self, item_id):
         """Songtekst die de server heeft ({'Lyrics': [{'Text', 'Start'}]}), of None."""
         try:

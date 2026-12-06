@@ -115,6 +115,11 @@ def _year(date):
     return int(match.group(1)) if match else None
 
 
+def release_year(rel):
+    """Jaar van de eerste uitgave van een release (zoals in de vergelijking gebruikt)."""
+    return _year(rel.get("first_release_date")) or _year(rel.get("date"))
+
+
 def compare_album(local, rel):
     """Alle verschillen tussen jouw album (lijst nummers uit de bibliotheek) en een release.
 
@@ -127,7 +132,7 @@ def compare_album(local, rel):
     first = local[0] if local else {}
     album_artist = next((t["album_artist"] for t in local if t.get("album_artist")), None) or first.get("artist")
     year = next((t["year"] for t in local if t.get("year")), None)
-    original = _year(rel.get("first_release_date")) or _year(rel.get("date"))
+    original = release_year(rel)
 
     album = []
     for field, ours, theirs in (
@@ -167,7 +172,7 @@ def compare_album(local, rel):
                 diffs.append({"field": field, "ours": mine, "theirs": theirs_value, "kind": k})
         tracks.append({"ref": ours["ref"], "source": ours["source"], "title": ours.get("title"),
                        "track_no": ours.get("track_no"), "disc_no": ours.get("disc_no"),
-                       "theirs": theirs, "diffs": diffs})
+                       "mb_album": ours.get("mb_album"), "theirs": theirs, "diffs": diffs})
 
     missing = [t for t in rel.get("tracks") or [] if (t["disc"], t["number"]) not in used]
     return {"album": album, "tracks": tracks, "missing": missing, "extra": extra}

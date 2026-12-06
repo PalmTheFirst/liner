@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: liner\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 23:07+0100\n"
+"POT-Creation-Date: 2026-12-06 12:33+0100\n"
 "PO-Revision-Date: 2026-12-05 23:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: English\n"
@@ -37,8 +37,8 @@ msgstr "English"
 msgid "{items} en {last}"
 msgstr "{items} and {last}"
 
-#: liner/ui/album.py:15 liner/ui/album.py:79 liner/ui/widgets.py:29
-#: liner/ui/window.py:199
+#: liner/ui/album.py:15 liner/ui/album.py:79 liner/ui/checkview.py:78
+#: liner/ui/widgets.py:29 liner/ui/window.py:201
 msgid "Onbekend album"
 msgstr "Unknown album"
 
@@ -46,7 +46,7 @@ msgstr "Unknown album"
 msgid "Over dit album"
 msgstr "About this album"
 
-#: liner/ui/album.py:81 liner/ui/widgets.py:32 liner/ui/window.py:200
+#: liner/ui/album.py:81 liner/ui/widgets.py:32 liner/ui/window.py:202
 msgid "Onbekende artiest"
 msgstr "Unknown artist"
 
@@ -54,8 +54,8 @@ msgstr "Unknown artist"
 msgid "Naar artiest"
 msgstr "Go to artist"
 
-#: liner/ui/album.py:89 liner/ui/artist.py:21 liner/ui/home.py:128
-#: liner/ui/mbview.py:26
+#: liner/ui/album.py:89 liner/ui/artist.py:21 liner/ui/checkview.py:390
+#: liner/ui/checkview.py:416 liner/ui/home.py:128 liner/ui/mbview.py:26
 #, python-brace-format
 msgid "{n} nummer"
 msgid_plural "{n} nummers"
@@ -80,7 +80,8 @@ msgstr "Shuffle"
 msgid "Speel je eigen muziekbibliotheek af, aangevuld met gegevens van internet."
 msgstr "Play your own music library, enriched with information from the web."
 
-#: liner/ui/artist.py:20 liner/ui/artist.py:210 liner/ui/window.py:227
+#: liner/ui/artist.py:20 liner/ui/artist.py:210 liner/ui/organizeview.py:179
+#: liner/ui/window.py:229
 #, python-brace-format
 msgid "{n} album"
 msgid_plural "{n} albums"
@@ -98,7 +99,7 @@ msgstr[1] "{n} plays"
 msgid "ARTIEST"
 msgstr "ARTIST"
 
-#: liner/ui/artist.py:66 liner/ui/nowplaying.py:323 liner/ui/window.py:118
+#: liner/ui/artist.py:66 liner/ui/nowplaying.py:323 liner/ui/window.py:120
 #, python-brace-format
 msgid "Over {name}"
 msgstr "About {name}"
@@ -107,11 +108,11 @@ msgstr "About {name}"
 msgid "Populair"
 msgstr "Popular"
 
-#: liner/ui/artist.py:75
+#: liner/ui/artist.py:75 liner/ui/checkview.py:225
 msgid "Nummers"
 msgstr "Tracks"
 
-#: liner/ui/artist.py:86 liner/ui/window.py:163
+#: liner/ui/artist.py:86 liner/ui/window.py:165
 msgid "Albums"
 msgstr "Albums"
 
@@ -137,6 +138,233 @@ msgstr "In your library"
 #: liner/ui/artist.py:145
 msgid "Nieuw voor jou"
 msgstr "New to you"
+
+#: liner/ui/checkview.py:54
+msgid "MusicBrainz-ID's en ontbrekende tags toevoegen"
+msgstr "Add MusicBrainz IDs and missing tags"
+
+#: liner/ui/checkview.py:55
+msgid "Vult ook titels en tracknummers aan die nu alleen in de bestandsnaam staan, en Liner, Jellyfin en Picard herkennen het album later meteen"
+msgstr "Also fills in titles and track numbers that are now only in the file name, and Liner, Jellyfin and Picard recognise the album right away later"
+
+#: liner/ui/checkview.py:71
+msgid "schrijfwijze"
+msgstr "spelling"
+
+#: liner/ui/checkview.py:73
+msgid "Alleen een Jellyfin-beheerder kan dit aanpassen"
+msgstr "Only a Jellyfin administrator can change this"
+
+#: liner/ui/checkview.py:90 liner/ui/nowplaying.py:102
+#: liner/ui/nowplaying.py:118 liner/ui/playerbar.py:47
+msgid "Naar album"
+msgstr "Go to album"
+
+#: liner/ui/checkview.py:93
+msgid "Opnieuw vergelijken"
+msgstr "Compare again"
+
+#: liner/ui/checkview.py:111
+msgid "Alles"
+msgstr "All"
+
+#: liner/ui/checkview.py:114
+msgid "Niets"
+msgstr "None"
+
+#: liner/ui/checkview.py:117 liner/ui/checkview.py:421
+msgid "Gelijk maken"
+msgstr "Fix"
+
+#: liner/ui/checkview.py:159 liner/ui/mbview.py:114
+msgid "MusicBrainz is niet bereikbaar"
+msgstr "MusicBrainz is unreachable"
+
+#: liner/ui/checkview.py:185 liner/ui/mbview.py:130
+msgid "Niet gevonden op MusicBrainz"
+msgstr "Not found on MusicBrainz"
+
+#: liner/ui/checkview.py:186 liner/ui/mbview.py:131
+msgid "Controleer de albumtitel en artiest, of voeg het album toe op musicbrainz.org."
+msgstr "Check the album title and artist, or add the album on musicbrainz.org."
+
+#: liner/ui/checkview.py:204 liner/ui/home.py:261
+msgid "Album"
+msgstr "Album"
+
+#: liner/ui/checkview.py:230
+msgid "Ontbreekt in je bibliotheek"
+msgstr "Missing from your library"
+
+#: liner/ui/checkview.py:237
+msgid "Staat niet op deze release"
+msgstr "Not on this release"
+
+#: liner/ui/checkview.py:247
+msgid "Waar worden de wijzigingen opgeslagen?"
+msgstr "Where are the changes saved?"
+
+#: liner/ui/checkview.py:270
+msgid "Liner kan de bestanden niet bereiken. Voeg in Voorkeuren de map toe waar je muziek staat (bijv. op je netwerkschijf), of kies ‘Jellyfin’ of ‘Automatisch’."
+msgstr "Liner cannot reach the files. In Preferences, add the folder where your music is stored (e.g. on your network drive), or choose ‘Jellyfin’ or ‘Automatic’."
+
+#: liner/ui/checkview.py:272
+msgid "Kies ‘De muziekbestanden’ of ‘Automatisch’ om ze aan te passen."
+msgstr "Choose ‘The music files’ or ‘Automatic’ to change them."
+
+#: liner/ui/checkview.py:273
+msgid "Alleen een beheerder kan metadata in Jellyfin aanpassen. Log in met een beheerdersaccount, voeg de map met je muziek toe, of pas het aan in Jellyfin zelf."
+msgstr "Only an administrator can change metadata in Jellyfin. Sign in with an administrator account, add the folder with your music, or change it in Jellyfin itself."
+
+#: liner/ui/checkview.py:281 liner/ui/lyricsview.py:41
+#: liner/ui/organizeview.py:70 liner/ui/preferences.py:15
+#: liner/ui/window.py:117
+msgid "Voorkeuren"
+msgstr "Preferences"
+
+#: liner/ui/checkview.py:289
+#, python-brace-format
+msgid "{n} nummer staat alleen in Jellyfin"
+msgid_plural "{n} nummers staan alleen in Jellyfin"
+msgstr[0] "{n} track is only in Jellyfin"
+msgstr[1] "{n} tracks are only in Jellyfin"
+
+#: liner/ui/checkview.py:291
+#, python-brace-format
+msgid "{n} nummer staat niet in Jellyfin"
+msgid_plural "{n} nummers staan niet in Jellyfin"
+msgstr[0] "{n} track is not in Jellyfin"
+msgstr[1] "{n} tracks are not in Jellyfin"
+
+#: liner/ui/checkview.py:293
+#, python-brace-format
+msgid "{n} nummer kan niet in Jellyfin worden aangepast"
+msgid_plural "{n} nummers kunnen niet in Jellyfin worden aangepast"
+msgstr[0] "{n} track cannot be changed in Jellyfin"
+msgstr[1] "{n} tracks cannot be changed in Jellyfin"
+
+#: liner/ui/checkview.py:314
+msgid "Vergeleken met MusicBrainz"
+msgstr "Compared with MusicBrainz"
+
+#: liner/ui/checkview.py:318 liner/ui/mbview.py:141
+msgid "zelf gekozen"
+msgstr "chosen manually"
+
+#: liner/ui/checkview.py:318 liner/ui/mbview.py:142 liner/ui/mbview.py:307
+#, python-brace-format
+msgid "{n}% zeker"
+msgstr "{n}% certain"
+
+#: liner/ui/checkview.py:323 liner/ui/mbview.py:179 liner/ui/mbview.py:301
+#, python-brace-format
+msgid "{n} verschil"
+msgid_plural "{n} verschillen"
+msgstr[0] "{n} difference"
+msgstr[1] "{n} differences"
+
+#: liner/ui/checkview.py:325 liner/ui/mbview.py:187
+#, python-brace-format
+msgid "{n} verschil in schrijfwijze"
+msgid_plural "{n} verschillen in schrijfwijze"
+msgstr[0] "{n} spelling difference"
+msgstr[1] "{n} spelling differences"
+
+#: liner/ui/checkview.py:328 liner/ui/mbview.py:195
+#, python-brace-format
+msgid "{n} nummer ontbreekt"
+msgid_plural "{n} nummers ontbreken"
+msgstr[0] "{n} track missing"
+msgstr[1] "{n} tracks missing"
+
+#: liner/ui/checkview.py:329 liner/ui/mbview.py:171
+msgid "Je tags komen overeen met MusicBrainz"
+msgstr "Your tags match MusicBrainz"
+
+#: liner/ui/checkview.py:334 liner/ui/mbview.py:148
+msgid "Openen op musicbrainz.org"
+msgstr "Open on musicbrainz.org"
+
+#: liner/ui/checkview.py:363
+msgid "Klopt"
+msgstr "Matches"
+
+#: liner/ui/checkview.py:388
+#, python-brace-format
+msgid "{n} van {total} wijziging aangevinkt"
+msgid_plural "{n} van {total} wijzigingen aangevinkt"
+msgstr[0] "{n} of {total} change selected"
+msgstr[1] "{n} of {total} changes selected"
+
+#: liner/ui/checkview.py:403
+#, python-brace-format
+msgid "{n} muziekbestand {where} wordt blijvend aangepast: de tags komen in het bestand zelf."
+msgid_plural "{n} muziekbestanden {where} worden blijvend aangepast: de tags komen in de bestanden zelf."
+msgstr[0] "{n} music file {where} will be changed permanently: the tags are written into the file itself."
+msgstr[1] "{n} music files {where} will be changed permanently: the tags are written into the files themselves."
+
+#: liner/ui/checkview.py:409
+#, python-brace-format
+msgid "{n} nummer wordt aangepast in de database van je Jellyfin-server; het bestand zelf blijft zoals het is."
+msgid_plural "{n} nummers worden aangepast in de database van je Jellyfin-server; de bestanden zelf blijven zoals ze zijn."
+msgstr[0] "{n} track will be changed in the database of your Jellyfin server; the file itself stays as it is."
+msgstr[1] "{n} tracks will be changed in the database of your Jellyfin server; the files themselves stay as they are."
+
+#: liner/ui/checkview.py:414
+msgid "MusicBrainz-ID's"
+msgstr "MusicBrainz IDs"
+
+#: liner/ui/checkview.py:415
+msgid "Wat er verandert:"
+msgstr "What changes:"
+
+#: liner/ui/checkview.py:418
+msgid "Je kunt dit direct daarna nog ongedaan maken."
+msgstr "You can undo this right afterwards."
+
+#: liner/ui/checkview.py:419
+msgid "Gelijk maken aan MusicBrainz?"
+msgstr "Match MusicBrainz?"
+
+#: liner/ui/checkview.py:420 liner/ui/organizeview.py:213
+#: liner/ui/organizeview.py:252
+msgid "Annuleren"
+msgstr "Cancel"
+
+#: liner/ui/checkview.py:448
+#, python-brace-format
+msgid "{n} nummer teruggezet"
+msgid_plural "{n} nummers teruggezet"
+msgstr[0] "{n} track restored"
+msgstr[1] "{n} tracks restored"
+
+#: liner/ui/checkview.py:449
+#, python-brace-format
+msgid "{n} nummer aangepast"
+msgid_plural "{n} nummers aangepast"
+msgstr[0] "{n} track changed"
+msgstr[1] "{n} tracks changed"
+
+#: liner/ui/checkview.py:452 liner/ui/organizeview.py:242
+#: liner/ui/organizeview.py:253
+msgid "Ongedaan maken"
+msgstr "Undo"
+
+#: liner/ui/checkview.py:459
+#, python-brace-format
+msgid "Aanpassen mislukt: {error}"
+msgstr "Changing failed: {error}"
+
+#: liner/ui/checkview.py:472
+#, python-brace-format
+msgid "{n} nummer kon niet worden aangepast"
+msgid_plural "{n} nummers konden niet worden aangepast"
+msgstr[0] "{n} track could not be changed"
+msgstr[1] "{n} tracks could not be changed"
+
+#: liner/ui/checkview.py:475 liner/ui/organizeview.py:284
+msgid "OK"
+msgstr "OK"
 
 #: liner/ui/home.py:55
 msgid "Verder luisteren"
@@ -178,7 +406,7 @@ msgstr "Discover"
 msgid "Artiesten die lijken op wat jij veel luistert"
 msgstr "Artists similar to what you listen to most"
 
-#: liner/ui/home.py:91 liner/ui/window.py:133
+#: liner/ui/home.py:91 liner/ui/window.py:135
 msgid "Nog geen muziek"
 msgstr "No Music Yet"
 
@@ -196,10 +424,6 @@ msgid "Omdat je {names} luistert"
 msgstr "Because you listen to {names}"
 
 #: liner/ui/home.py:261
-msgid "Album"
-msgstr "Album"
-
-#: liner/ui/home.py:261
 msgid "Single"
 msgstr "Single"
 
@@ -210,10 +434,6 @@ msgstr "Compilation"
 #: liner/ui/home.py:275
 msgid "Geen albums gevonden"
 msgstr "No albums found"
-
-#: liner/ui/lyricsview.py:41 liner/ui/preferences.py:9 liner/ui/window.py:115
-msgid "Voorkeuren"
-msgstr "Preferences"
 
 #: liner/ui/lyricsview.py:116
 msgid "Even geduld"
@@ -296,101 +516,63 @@ msgstr "Disc"
 msgid "Artiest"
 msgstr "Artist"
 
-#: liner/ui/mbview.py:56
+#: liner/ui/mbview.py:39
+msgid "Automatisch kiezen"
+msgstr "Choose automatically"
+
+#: liner/ui/mbview.py:52
+msgid "Andere versie kiezen"
+msgstr "Choose another version"
+
+#: liner/ui/mbview.py:88
 msgid "Vergelijk dit album met MusicBrainz"
 msgstr "Compare this album with MusicBrainz"
 
-#: liner/ui/mbview.py:57
+#: liner/ui/mbview.py:89
 msgid "Zoekt het album op en laat zien waar jouw tags afwijken"
 msgstr "Looks up the album and shows where your tags differ"
 
-#: liner/ui/mbview.py:58
+#: liner/ui/mbview.py:90
 msgid "Vergelijken"
 msgstr "Compare"
 
-#: liner/ui/mbview.py:73
+#: liner/ui/mbview.py:105
 msgid "Zoeken op MusicBrainz…"
 msgstr "Searching MusicBrainz…"
 
-#: liner/ui/mbview.py:82
-msgid "MusicBrainz is niet bereikbaar"
-msgstr "MusicBrainz is unreachable"
-
-#: liner/ui/mbview.py:83
+#: liner/ui/mbview.py:115
 msgid "Opnieuw"
 msgstr "Retry"
 
-#: liner/ui/mbview.py:98
-msgid "Niet gevonden op MusicBrainz"
-msgstr "Not found on MusicBrainz"
+#: liner/ui/mbview.py:163
+msgid "Alle verschillen bekijken en gelijk maken"
+msgstr "Review all differences and fix them"
 
-#: liner/ui/mbview.py:99
-msgid "Controleer de albumtitel en artiest, of voeg het album toe op musicbrainz.org."
-msgstr "Check the album title and artist, or add the album on musicbrainz.org."
-
-#: liner/ui/mbview.py:109
-msgid "zelf gekozen"
-msgstr "chosen manually"
-
-#: liner/ui/mbview.py:110 liner/ui/mbview.py:294
-#, python-brace-format
-msgid "{n}% zeker"
-msgstr "{n}% certain"
-
-#: liner/ui/mbview.py:116
-msgid "Openen op musicbrainz.org"
-msgstr "Open on musicbrainz.org"
-
-#: liner/ui/mbview.py:131
-msgid "Je tags komen overeen met MusicBrainz"
-msgstr "Your tags match MusicBrainz"
-
-#: liner/ui/mbview.py:139 liner/ui/mbview.py:288
-#, python-brace-format
-msgid "{n} verschil"
-msgid_plural "{n} verschillen"
-msgstr[0] "{n} difference"
-msgstr[1] "{n} differences"
-
-#: liner/ui/mbview.py:147
-#, python-brace-format
-msgid "{n} verschil in schrijfwijze"
-msgid_plural "{n} verschillen in schrijfwijze"
-msgstr[0] "{n} spelling difference"
-msgstr[1] "{n} spelling differences"
-
-#: liner/ui/mbview.py:149
+#: liner/ui/mbview.py:189
 msgid "Hoofdletters, ’ of ', of “feat.” in de titel in plaats van bij de artiest"
 msgstr "Capitalisation, ’ or ', or “feat.” in the title instead of the artist"
 
-#: liner/ui/mbview.py:155
-#, python-brace-format
-msgid "{n} nummer ontbreekt"
-msgid_plural "{n} nummers ontbreken"
-msgstr[0] "{n} track missing"
-msgstr[1] "{n} tracks missing"
-
-#: liner/ui/mbview.py:157
+#: liner/ui/mbview.py:197
 msgid "Staan op deze release, maar niet in je bibliotheek"
 msgstr "On this release, but not in your library"
 
-#: liner/ui/mbview.py:164
+#: liner/ui/mbview.py:204
 #, python-brace-format
 msgid "{n} nummer staat niet op deze release"
 msgid_plural "{n} nummers staan niet op deze release"
 msgstr[0] "{n} track not on this release"
 msgstr[1] "{n} tracks not on this release"
 
-#: liner/ui/mbview.py:167
+#: liner/ui/mbview.py:207
 msgid "Misschien een bonusnummer, of een andere versie van het album"
 msgstr "Perhaps a bonus track, or a different version of the album"
 
-#: liner/ui/mbview.py:177
+#: liner/ui/mbview.py:217
 #, python-brace-format
 msgid "Nummer {n} · {field}"
 msgstr "Track {n} · {field}"
 
-#: liner/ui/mbview.py:179
+#: liner/ui/mbview.py:219
 #, python-brace-format
 msgid ""
 "Jij: {ours}\n"
@@ -399,62 +581,54 @@ msgstr ""
 "You: {ours}\n"
 "MusicBrainz: {theirs}"
 
-#: liner/ui/mbview.py:189
-msgid "Automatisch kiezen"
-msgstr "Choose automatically"
-
-#: liner/ui/mbview.py:202
-msgid "Andere versie kiezen"
-msgstr "Choose another version"
-
-#: liner/ui/mbview.py:223
+#: liner/ui/mbview.py:235 liner/ui/organizeview.py:118
 msgid "Controle"
 msgstr "Check"
 
-#: liner/ui/mbview.py:229 liner/ui/mbview.py:343
+#: liner/ui/mbview.py:241 liner/ui/mbview.py:356
 msgid "Alles controleren"
 msgstr "Check everything"
 
-#: liner/ui/mbview.py:240
-msgid "Liner zoekt elk album op MusicBrainz en vergelijkt de titels, nummers en jaartallen met jouw tags. Er wordt niets aangepast."
-msgstr "Liner looks up every album on MusicBrainz and compares the titles, tracks and years with your tags. Nothing is changed."
+#: liner/ui/mbview.py:252
+msgid "Liner zoekt elk album op MusicBrainz en vergelijkt de titels, nummers en jaartallen met jouw tags. Klik op een album om alle verschillen te zien en ze over te nemen."
+msgstr "Liner looks up every album on MusicBrainz and compares the titles, tracks and years with your tags. Click an album to see all differences and apply them."
 
-#: liner/ui/mbview.py:272
+#: liner/ui/mbview.py:285
 #, python-brace-format
 msgid "{ok} in orde · {diff} met verschillen · {none} niet gevonden · {todo} nog niet gecontroleerd"
 msgstr "{ok} OK · {diff} with differences · {none} not found · {todo} not checked yet"
 
-#: liner/ui/mbview.py:280
+#: liner/ui/mbview.py:293
 msgid "Nog niet gecontroleerd"
 msgstr "Not checked yet"
 
-#: liner/ui/mbview.py:283
+#: liner/ui/mbview.py:296
 msgid "Niet gevonden"
 msgstr "Not found"
 
-#: liner/ui/mbview.py:290
+#: liner/ui/mbview.py:303
 #, python-brace-format
 msgid "{n} ontbreekt"
 msgid_plural "{n} ontbreken"
 msgstr[0] "{n} missing"
 msgstr[1] "{n} missing"
 
-#: liner/ui/mbview.py:292
+#: liner/ui/mbview.py:305
 #, python-brace-format
 msgid "{n} schrijfwijze"
 msgid_plural "{n} schrijfwijze"
 msgstr[0] "{n} spelling"
 msgstr[1] "{n} spellings"
 
-#: liner/ui/mbview.py:301
+#: liner/ui/mbview.py:314
 msgid "In orde"
 msgstr "OK"
 
-#: liner/ui/mbview.py:313 liner/ui/playerbar.py:97
+#: liner/ui/mbview.py:326 liner/ui/playerbar.py:97
 msgid "Stoppen"
 msgstr "Stop"
 
-#: liner/ui/mbview.py:348
+#: liner/ui/mbview.py:361
 msgid "Niet alle albums konden worden gecontroleerd; probeer het later opnieuw."
 msgstr "Not all albums could be checked; try again later."
 
@@ -469,11 +643,6 @@ msgstr "Now Playing"
 #: liner/ui/nowplaying.py:94
 msgid "Songtekst"
 msgstr "Lyrics"
-
-#: liner/ui/nowplaying.py:102 liner/ui/nowplaying.py:118
-#: liner/ui/playerbar.py:47
-msgid "Naar album"
-msgstr "Go to album"
 
 #: liner/ui/nowplaying.py:154 liner/ui/nowplaying.py:231
 #: liner/ui/playerbar.py:57
@@ -530,6 +699,169 @@ msgstr "Show less"
 msgid "Alles tonen ({n})"
 msgstr "Show all ({n})"
 
+#: liner/ui/organizeview.py:18
+msgid "Bestanden ordenen"
+msgstr "Organise Files"
+
+#: liner/ui/organizeview.py:25
+msgid "Laatste ordening ongedaan maken"
+msgstr "Undo last organisation"
+
+#: liner/ui/organizeview.py:49 liner/ui/organizeview.py:214
+msgid "Ordenen"
+msgstr "Organise"
+
+#: liner/ui/organizeview.py:67
+msgid "Nog geen muziekmappen"
+msgstr "No Music Folders Yet"
+
+#: liner/ui/organizeview.py:68
+msgid "Ordenen werkt op de muziekbestanden zelf. Voeg in Voorkeuren de map toe waar je muziek staat, bijvoorbeeld op je netwerkschijf."
+msgstr "Organising works on the music files themselves. In Preferences, add the folder where your music is stored, for example on your network drive."
+
+#: liner/ui/organizeview.py:76
+msgid "Mappen bekijken…"
+msgstr "Looking at folders…"
+
+#: liner/ui/organizeview.py:93
+msgid "Er ging iets mis"
+msgstr "Something Went Wrong"
+
+#: liner/ui/organizeview.py:104
+msgid "Liner zet je muziek in een vaste mappenstructuur, met de namen uit de tags. Hoezen, scans, songteksten en andere bestanden in een albummap gaan mee."
+msgstr "Liner puts your music in a fixed folder structure, using the names from the tags. Covers, scans, lyrics and other files in an album folder move along."
+
+#: liner/ui/organizeview.py:113
+msgid "Maak eerst de tags gelijk"
+msgstr "Fix the tags first"
+
+#: liner/ui/organizeview.py:114
+msgid "De mapnamen komen uit de tags. Kijk in Controle of de albumtitels, artiesten en jaartallen kloppen."
+msgstr "The folder names come from the tags. Use Check to see whether the album titles, artists and years are right."
+
+#: liner/ui/organizeview.py:123
+msgid "Jellyfin ziet verplaatste bestanden als nieuwe nummers"
+msgstr "Jellyfin sees moved files as new tracks"
+
+#: liner/ui/organizeview.py:124
+msgid "Staan deze mappen ook in je Jellyfin-bibliotheek, dan raak je daar de luistertellingen en favorieten van deze nummers kwijt. In Liner blijven ze voor de muziekmappen bewaard."
+msgstr "If these folders are also in your Jellyfin library, you lose the play counts and favourites of these tracks there. In Liner they are kept for the music folders."
+
+#: liner/ui/organizeview.py:137
+msgid "Alles staat al op zijn plek"
+msgstr "Everything Is in Place"
+
+#: liner/ui/organizeview.py:138
+#, python-brace-format
+msgid "{n} album is al geordend."
+msgid_plural "{n} albums zijn al geordend."
+msgstr[0] "{n} album is already organised."
+msgstr[1] "{n} albums are already organised."
+
+#: liner/ui/organizeview.py:145
+#, python-brace-format
+msgid "{n} album wordt verplaatst"
+msgid_plural "{n} albums worden verplaatst"
+msgstr[0] "{n} album will be moved"
+msgstr[1] "{n} albums will be moved"
+
+#: liner/ui/organizeview.py:147
+#, python-brace-format
+msgid "{n} album staat al goed."
+msgid_plural "{n} albums staan al goed."
+msgstr[0] "{n} album is already in place."
+msgstr[1] "{n} albums are already in place."
+
+#: liner/ui/organizeview.py:157
+msgid "Blijft staan"
+msgstr "Stays where it is"
+
+#: liner/ui/organizeview.py:160
+#, python-brace-format
+msgid "{n} map met muziek zonder album- of artiesttag"
+msgid_plural "{n} mappen met muziek zonder album- of artiesttag"
+msgstr[0] "{n} folder with music without album or artist tags"
+msgstr[1] "{n} folders with music without album or artist tags"
+
+#: liner/ui/organizeview.py:163
+msgid "Vul eerst de tags in; dan weet Liner waar ze heen moeten."
+msgstr "Fill in the tags first; then Liner knows where they should go."
+
+#: liner/ui/organizeview.py:169
+#, python-brace-format
+msgid "{n} bestand hoort niet duidelijk bij één album"
+msgid_plural "{n} bestanden horen niet duidelijk bij één album"
+msgstr[0] "{n} file does not clearly belong to one album"
+msgstr[1] "{n} files do not clearly belong to one album"
+
+#: liner/ui/organizeview.py:171
+msgid "Bijvoorbeeld scans naast losse schijven. Die blijven in de oude map staan."
+msgstr "For example scans next to separate discs. They stay in the old folder."
+
+#: liner/ui/organizeview.py:178 liner/ui/organizeview.py:192
+#, python-brace-format
+msgid "{n} bestand"
+msgid_plural "{n} bestanden"
+msgstr[0] "{n} file"
+msgstr[1] "{n} files"
+
+#: liner/ui/organizeview.py:188 liner/ui/organizeview.py:196
+#, python-brace-format
+msgid "nu: {path}"
+msgstr "now: {path}"
+
+#: liner/ui/organizeview.py:208
+msgid "Bestanden ordenen?"
+msgstr "Organise Files?"
+
+#: liner/ui/organizeview.py:209
+#, python-brace-format
+msgid "Liner verplaatst {files} bestanden van {n} album naar de nieuwe mappen."
+msgid_plural "Liner verplaatst {files} bestanden van {n} albums naar de nieuwe mappen."
+msgstr[0] "Liner will move {files} files of {n} album to the new folders."
+msgstr[1] "Liner will move {files} files of {n} albums to the new folders."
+
+#: liner/ui/organizeview.py:212
+msgid "Je kunt dit daarna ongedaan maken."
+msgstr "You can undo this afterwards."
+
+#: liner/ui/organizeview.py:223
+msgid "Bestanden verplaatsen…"
+msgstr "Moving files…"
+
+#: liner/ui/organizeview.py:240
+#, python-brace-format
+msgid "{n} bestand verplaatst"
+msgid_plural "{n} bestanden verplaatst"
+msgstr[0] "{n} file moved"
+msgstr[1] "{n} files moved"
+
+#: liner/ui/organizeview.py:250
+msgid "Laatste ordening ongedaan maken?"
+msgstr "Undo Last Organisation?"
+
+#: liner/ui/organizeview.py:251
+msgid "Alle bestanden gaan terug naar hun oude map en naam."
+msgstr "All files go back to their old folder and name."
+
+#: liner/ui/organizeview.py:261
+msgid "Bestanden terugzetten…"
+msgstr "Restoring files…"
+
+#: liner/ui/organizeview.py:268
+#, python-brace-format
+msgid "{n} bestand teruggezet"
+msgid_plural "{n} bestanden teruggezet"
+msgstr[0] "{n} file restored"
+msgstr[1] "{n} files restored"
+
+#: liner/ui/organizeview.py:281
+#, python-brace-format
+msgid "{n} bestand kon niet worden verplaatst"
+msgid_plural "{n} bestanden konden niet worden verplaatst"
+msgstr[0] "{n} file could not be moved"
+msgstr[1] "{n} files could not be moved"
+
 #: liner/ui/playerbar.py:90
 msgid "Volume"
 msgstr "Volume"
@@ -538,136 +870,160 @@ msgstr "Volume"
 msgid "Speelt nu-paneel (Ctrl+P)"
 msgstr "Now Playing panel (Ctrl+P)"
 
-#: liner/ui/preferences.py:12
+#: liner/ui/preferences.py:18
 msgid "Bibliotheek"
 msgstr "Library"
 
-#: liner/ui/preferences.py:15
+#: liner/ui/preferences.py:21
 msgid "Mappen toevoegen"
 msgstr "Add folders"
 
-#: liner/ui/preferences.py:19
+#: liner/ui/preferences.py:25
 msgid "Mappen"
 msgstr "Folders"
 
-#: liner/ui/preferences.py:20
-msgid "Muziek uit deze mappen komt in je bibliotheek. Een netwerkschijf moet aangekoppeld zijn; is hij even weg, dan blijft je bibliotheek staan."
-msgstr "Music from these folders is added to your library. A network drive must be mounted; if it is briefly unavailable, your library stays intact."
+#: liner/ui/preferences.py:26
+msgid "Muziek uit deze mappen komt in je bibliotheek: een map op deze computer, of op een netwerkschijf (SMB, NFS …) die je in Bestanden hebt gekoppeld. Is een netwerkschijf even weg, dan blijft je bibliotheek staan."
+msgstr "Music from these folders is added to your library: a folder on this computer, or on a network drive (SMB, NFS …) you connected in Files. If a network drive is briefly unavailable, your library stays intact."
 
-#: liner/ui/preferences.py:29
+#: liner/ui/preferences.py:32
+msgid "Gekoppelde netwerkschijven"
+msgstr "Connected network drives"
+
+#: liner/ui/preferences.py:33
+msgid "Kies hier een map op een schijf die al in Fedora/GNOME is gekoppeld. Een andere schijf koppel je in Bestanden via ‘Andere locaties’, bijv. smb://server/map."
+msgstr "Choose a folder here on a drive that is already connected in Fedora/GNOME. Connect another drive in Files via ‘Other Locations’, e.g. smb://server/folder."
+
+#: liner/ui/preferences.py:41
 msgid "Online"
 msgstr "Online"
 
-#: liner/ui/preferences.py:30
+#: liner/ui/preferences.py:42
 msgid "Liner stuurt alleen titels, namen en MusicBrainz-ID's, nooit je bestanden."
 msgstr "Liner only sends titles, names and MusicBrainz IDs, never your files."
 
-#: liner/ui/preferences.py:31
+#: liner/ui/preferences.py:43
 msgid "Ontbrekende hoezen online zoeken"
 msgstr "Search for missing covers online"
 
-#: liner/ui/preferences.py:36
+#: liner/ui/preferences.py:48
 msgid "Albums vergelijken met MusicBrainz"
 msgstr "Compare albums with MusicBrainz"
 
-#: liner/ui/preferences.py:37
+#: liner/ui/preferences.py:49
 msgid "Automatisch bij het openen van een album"
 msgstr "Automatically when opening an album"
 
-#: liner/ui/preferences.py:41
+#: liner/ui/preferences.py:53
 msgid "Advies op de startpagina"
 msgstr "Suggestions on the home page"
 
-#: liner/ui/preferences.py:42
+#: liner/ui/preferences.py:54
 msgid "Vergelijkbare artiesten via Deezer en ListenBrainz"
 msgstr "Similar artists from Deezer and ListenBrainz"
 
-#: liner/ui/preferences.py:46
+#: liner/ui/preferences.py:58
 msgid "Achtergrondinformatie van Wikipedia"
 msgstr "Background information from Wikipedia"
 
-#: liner/ui/preferences.py:47
+#: liner/ui/preferences.py:59
 msgid "Een kort verhaal over het nummer, het album en de artiest"
 msgstr "A short story about the track, the album and the artist"
 
-#: liner/ui/preferences.py:53
+#: liner/ui/preferences.py:65
+msgid "Aanpassen"
+msgstr "Changes"
+
+#: liner/ui/preferences.py:66
+msgid "Waar ‘Gelijk maken’ in Controle de wijzigingen opslaat."
+msgstr "Where ‘Fix’ in Check saves the changes."
+
+#: liner/ui/preferences.py:74
 msgid "Algemeen"
 msgstr "General"
 
-#: liner/ui/preferences.py:54
+#: liner/ui/preferences.py:75
 msgid "Systeemtaal"
 msgstr "System language"
 
-#: liner/ui/preferences.py:56
+#: liner/ui/preferences.py:77
 msgid "Taal"
 msgstr "Language"
 
-#: liner/ui/preferences.py:56
+#: liner/ui/preferences.py:77
 msgid "Werkt na herstarten"
 msgstr "Takes effect after restarting"
 
-#: liner/ui/preferences.py:74
+#: liner/ui/preferences.py:95
 msgid "Nog geen mappen"
 msgstr "No folders yet"
 
-#: liner/ui/preferences.py:78
+#: liner/ui/preferences.py:101
 msgid "Map verwijderen"
 msgstr "Remove folder"
 
-#: liner/ui/preferences.py:87
+#: liner/ui/preferences.py:109
+msgid "Geen netwerkschijf gekoppeld"
+msgstr "No network drive connected"
+
+#: liner/ui/preferences.py:113
+msgid "Map kiezen…"
+msgstr "Choose Folder…"
+
+#: liner/ui/preferences.py:122
 #, python-brace-format
 msgid "Ingelogd als {user}"
 msgstr "Signed in as {user}"
 
-#: liner/ui/preferences.py:88
+#: liner/ui/preferences.py:123
 msgid "Ontkoppelen"
 msgstr "Disconnect"
 
-#: liner/ui/preferences.py:92
+#: liner/ui/preferences.py:127
 msgid "Niet gekoppeld"
 msgstr "Not connected"
 
-#: liner/ui/preferences.py:93
+#: liner/ui/preferences.py:128
 msgid "Speel muziek van je Jellyfin-server af"
 msgstr "Play music from your Jellyfin server"
 
-#: liner/ui/preferences.py:94
+#: liner/ui/preferences.py:129
 msgid "Koppelen…"
 msgstr "Connect…"
 
-#: liner/ui/sources.py:13
+#: liner/ui/sources.py:29
 msgid "Muziekmappen kiezen"
 msgstr "Choose Music Folders"
 
-#: liner/ui/sources.py:37
+#: liner/ui/sources.py:56
 msgid "Jellyfin koppelen"
 msgstr "Connect Jellyfin"
 
-#: liner/ui/sources.py:47
+#: liner/ui/sources.py:66
 msgid "Zonder http:// of poort werkt ook; dan wordt 8096 geprobeerd."
 msgstr "Works without http:// or a port too; port 8096 is then tried."
 
-#: liner/ui/sources.py:49
+#: liner/ui/sources.py:68
 msgid "Server"
 msgstr "Server"
 
-#: liner/ui/sources.py:50
+#: liner/ui/sources.py:69
 msgid "Gebruikersnaam"
 msgstr "Username"
 
-#: liner/ui/sources.py:51
+#: liner/ui/sources.py:70
 msgid "Wachtwoord"
 msgstr "Password"
 
-#: liner/ui/sources.py:59
+#: liner/ui/sources.py:78
 msgid "Inloggen"
 msgstr "Sign In"
 
-#: liner/ui/sources.py:94
+#: liner/ui/sources.py:113
 msgid "Gebruikersnaam of wachtwoord klopt niet."
 msgstr "Incorrect username or password."
 
-#: liner/ui/sources.py:98
+#: liner/ui/sources.py:117
 #, python-brace-format
 msgid "Inloggen mislukt: {error}"
 msgstr "Sign-in failed: {error}"
@@ -702,79 +1058,129 @@ msgstr "Show less"
 msgid "Kan niet afspelen: {msg}"
 msgstr "Cannot play: {msg}"
 
-#: liner/ui/window.py:103
+#: liner/ui/window.py:104
 msgid "Zoeken"
 msgstr "Search"
 
-#: liner/ui/window.py:105
+#: liner/ui/window.py:106
 msgid "Bibliotheek wordt bijgewerkt"
 msgstr "Updating library"
 
-#: liner/ui/window.py:108
+#: liner/ui/window.py:109
 msgid "Controle: vergelijken met MusicBrainz"
 msgstr "Check: compare with MusicBrainz"
 
-#: liner/ui/window.py:114
+#: liner/ui/window.py:115
 msgid "Bibliotheek bijwerken"
 msgstr "Update Library"
 
-#: liner/ui/window.py:119
+#: liner/ui/window.py:116
+msgid "Bestanden ordenen…"
+msgstr "Organise Files…"
+
+#: liner/ui/window.py:121
 msgid "Afsluiten"
 msgstr "Quit"
 
-#: liner/ui/window.py:122
+#: liner/ui/window.py:124
 msgid "Hoofdmenu"
 msgstr "Main Menu"
 
-#: liner/ui/window.py:124
+#: liner/ui/window.py:126
 msgid "Zoek op album of artiest"
 msgstr "Search by album or artist"
 
-#: liner/ui/window.py:134
+#: liner/ui/window.py:136
 msgid "Kies één of meer mappen met muziek (ook op een netwerkschijf) of koppel je Jellyfin-server."
 msgstr "Choose one or more music folders (a network drive works too) or connect your Jellyfin server."
 
-#: liner/ui/window.py:137
+#: liner/ui/window.py:139
 msgid "Mappen kiezen…"
 msgstr "Choose Folders…"
 
-#: liner/ui/window.py:140
+#: liner/ui/window.py:142
 msgid "Jellyfin koppelen…"
 msgstr "Connect Jellyfin…"
 
-#: liner/ui/window.py:162
+#: liner/ui/window.py:164
 msgid "Start"
 msgstr "Home"
 
-#: liner/ui/window.py:165
+#: liner/ui/window.py:167
 msgid "Artiesten"
 msgstr "Artists"
 
-#: liner/ui/window.py:237
+#: liner/ui/window.py:239
 msgid "Bibliotheek bijwerken…"
 msgstr "Updating library…"
 
-#: liner/ui/window.py:247
+#: liner/ui/window.py:249
 #, python-brace-format
 msgid "Niet bereikbaar: {source}"
 msgstr "Unreachable: {source}"
 
-#: liner/ui/window.py:253
+#: liner/ui/window.py:255
 #, python-brace-format
 msgid "Bijwerken mislukt: {error}"
 msgstr "Update failed: {error}"
 
-#: liner/ui/window.py:261
+#: liner/ui/window.py:263
 #, python-brace-format
 msgid "Jellyfin: {n} nummers"
 msgstr "Jellyfin: {n} tracks"
 
-#: liner/ui/window.py:261
+#: liner/ui/window.py:263
 #, python-brace-format
 msgid "Mappen: {n} bestanden"
 msgstr "Folders: {n} files"
 
-#: liner/ui/window.py:273
+#: liner/ui/window.py:295
 #, python-brace-format
 msgid "{name} staat niet in je bibliotheek"
 msgstr "{name} is not in your library"
+
+#: liner/ui/writetarget.py:12
+msgid "Automatisch"
+msgstr "Automatic"
+
+#: liner/ui/writetarget.py:12
+msgid "De muziekbestanden"
+msgstr "The music files"
+
+#: liner/ui/writetarget.py:12
+msgid "Jellyfin"
+msgstr "Jellyfin"
+
+#: liner/ui/writetarget.py:26
+msgid "netwerkschijf"
+msgstr "network drive"
+
+#: liner/ui/writetarget.py:28
+#, python-brace-format
+msgid "op je netwerkschijf ‘{name}’ ({details})"
+msgstr "on your network drive ‘{name}’ ({details})"
+
+#: liner/ui/writetarget.py:30
+msgid "op deze computer"
+msgstr "on this computer"
+
+#: liner/ui/writetarget.py:33
+msgid " en "
+msgstr " and "
+
+#: liner/ui/writetarget.py:39
+#, python-brace-format
+msgid "Liner schrijft de tags in de muziekbestanden zelf{where}. Dat is blijvend: Jellyfin, andere spelers en Picard zien het ook (Jellyfin na de volgende bibliotheekscan)."
+msgstr "Liner writes the tags into the music files themselves{where}. This is permanent: Jellyfin, other players and Picard see it too (Jellyfin after its next library scan)."
+
+#: liner/ui/writetarget.py:42
+msgid "Liner past alleen de gegevens in de database van je Jellyfin-server aan; de bestanden zelf blijven zoals ze zijn. Bij een volledige herscan kan Jellyfin terugvallen op de tags in de bestanden. Hiervoor is een Jellyfin-beheerdersaccount nodig."
+msgstr "Liner only changes the data in the database of your Jellyfin server; the files themselves stay as they are. A full rescan may make Jellyfin fall back to the tags in the files. This requires a Jellyfin administrator account."
+
+#: liner/ui/writetarget.py:49
+msgid "In de muziekbestanden als Liner die kan bereiken via je muziekmappen, anders in Jellyfin."
+msgstr "In the music files when Liner can reach them through your music folders, otherwise in Jellyfin."
+
+#: liner/ui/writetarget.py:56
+msgid "Tags aanpassen in"
+msgstr "Change tags in"

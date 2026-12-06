@@ -1,7 +1,13 @@
 from gi.repository import Adw, GLib, Gtk
 
+from ..core import locations
 from ..i18n import LANGUAGES, _
-from .sources import choose_folders, open_jellyfin_login, unlink_jellyfin
+from . import writetarget
+from .sources import choose_folders, network_mounts, open_jellyfin_login, unlink_jellyfin
+
+
+def _upper_first(text):
+    return text[:1].upper() + text[1:]
 
 
 class PreferencesDialog(Adw.PreferencesDialog):
@@ -17,10 +23,16 @@ class PreferencesDialog(Adw.PreferencesDialog):
         add.connect("clicked", lambda *_: choose_folders(self.get_root(), app, self._refresh))
         self.folders = Adw.PreferencesGroup(
             title=_("Mappen"),
-            description=_("Muziek uit deze mappen komt in je bibliotheek. Een netwerkschijf moet "
-                          "aangekoppeld zijn; is hij even weg, dan blijft je bibliotheek staan."),
+            description=_("Muziek uit deze mappen komt in je bibliotheek: een map op deze computer, of op een "
+                          "netwerkschijf (SMB, NFS …) die je in Bestanden hebt gekoppeld. Is een netwerkschijf "
+                          "even weg, dan blijft je bibliotheek staan."),
             header_suffix=add)
         page.add(self.folders)
+        self.mounts = Adw.PreferencesGroup(
+            title=_("Gekoppelde netwerkschijven"),
+            description=_("Kies hier een map op een schijf die al in Fedora/GNOME is gekoppeld. Een andere "
+                          "schijf koppel je in Bestanden via ‘Andere locaties’, bijv. smb://server/map."))
+        page.add(self.mounts)
 
         self.jellyfin = Adw.PreferencesGroup(title="Jellyfin")
         page.add(self.jellyfin)
@@ -50,6 +62,15 @@ class PreferencesDialog(Adw.PreferencesDialog):
         online.add(web)
         page.add(online)
 
+        edit = Adw.PreferencesGroup(title=_("Aanpassen"),
+                                    description=_("Waar ‘Gelijk maken’ in Controle de wijzigingen opslaat."))
+        self.target_text = Gtk.Label(xalign=0, wrap=True, margin_top=12, margin_bottom=12, margin_start=12,
+                                     margin_end=12, css_classes=["dim-label"])
+        edit.add(writetarget.combo_row(app, on_changed=self._update_target_text))
+        edit.add(Adw.PreferencesRow(activatable=False, child=self.target_text))
+        self._update_target_text()
+        page.add(edit)
+
         general = Adw.PreferencesGroup(title=_("Algemeen"))
         names = [_("Systeemtaal")] + [name for _code, name in LANGUAGES]
         codes = [""] + [code for code, _name in LANGUAGES]
@@ -73,13 +94,27 @@ class PreferencesDialog(Adw.PreferencesDialog):
         if not folders:
             self._add(self.folders, Adw.ActionRow(title=_("Nog geen mappen"), css_classes=["dim-label"]))
         for folder in folders:
-            row = Adw.ActionRow(title=GLib.markup_escape_text(folder))
-            row.add_prefix(Gtk.Image(icon_name="folder-symbolic"))
+            row = Adw.ActionRow(title=GLib.markup_escape_text(folder),
+                                subtitle=GLib.markup_escape_text(_upper_first(writetarget.where_label([folder]))))
+            network = locations.describe(folder)["network"]
+            row.add_prefix(Gtk.Image(icon_name="folder-remote-symbolic" if network else "folder-symbolic"))
             remove = Gtk.Button(icon_name="user-trash-symbolic", tooltip_text=_("Map verwijderen"),
                                 css_classes=["flat"], valign=Gtk.Align.CENTER)
             remove.connect("clicked", lambda _b, f=folder: self._remove_folder(f))
             row.add_suffix(remove)
             self._add(self.folders, row)
+
+        mounts = network_mounts()
+        if not mounts:
+            self._add(self.mounts, Adw.ActionRow(title=_("Geen netwerkschijf gekoppeld"), css_classes=["dim-label"]))
+        for name, path, uri in mounts:
+            row = Adw.ActionRow(title=GLib.markup_escape_text(name), subtitle=GLib.markup_escape_text(uri))
+            row.add_prefix(Gtk.Image(icon_name="folder-remote-symbolic"))
+            pick = Gtk.Button(label=_("Map kiezen…"), valign=Gtk.Align.CENTER)
+            pick.connect("clicked", lambda _b, p=path: choose_folders(self.get_root(), self.app, self._refresh,
+                                                                      initial=p))
+            row.add_suffix(pick)
+            self._add(self.mounts, row)
 
         info = self.app.config.get("jellyfin")
         if info:
@@ -99,6 +134,9 @@ class PreferencesDialog(Adw.PreferencesDialog):
     def _add(self, group, row):
         group.add(row)
         self._rows.append((group, row))
+
+    def _update_target_text(self):
+        self.target_text.set_label(writetarget.explanation(writetarget.current(self.app), self.app.config.folders))
 
     def _remove_folder(self, folder):
         self.app.config.remove_folder(folder)
