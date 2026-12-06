@@ -1,15 +1,18 @@
-"""'Speelt nu'-paneel aan de rechterkant: grote hoes, bediening, wachtrij en songtekst.
+"""'Speelt nu'-paneel aan de rechterkant: grote hoes, bediening, wachtrij, songtekst en achtergrond-
+informatie van Wikipedia over het nummer, het album en de artiest.
 
 Zelfde opbouw als in Gelei. Achtergrond en accentkleur komen van de hoes van het nummer.
 """
 
 from gi.repository import Adw, Gdk, GLib, Gtk, Pango
 
+from ..core import wiki
 from ..i18n import _
 from . import look
 from .lyricsview import LyricsView
 from .utils import format_time, quality, quality_tag
 from .widgets import cover_image
+from .wikicard import WikiCard, web_info_enabled
 
 QUEUE_PREVIEW = 5
 
@@ -65,6 +68,7 @@ class NowPlayingPanel(Gtk.Box):
         self._show_all_queue = False
         self._queue_idle = 0
         self._queue_stale = False
+        self._web_loaded_for = None
 
         self.backdrop = look.BlurBin()
         self.backdrop.add_css_class("sidebar-blur")
@@ -189,6 +193,17 @@ class NowPlayingPanel(Gtk.Box):
         self.queue_box.append(self.queue_list)
         content.append(self.queue_box)
 
+        # Achtergrondinformatie van Wikipedia
+        self.track_card = WikiCard()
+        self.album_card = WikiCard()
+        self.artist_card = WikiCard()
+        artist_open = Gtk.Button(label=_("Naar artiest"), halign=Gtk.Align.START, css_classes=["flat", "wiki-more"])
+        artist_open.connect("clicked", lambda *_: self._open_artist())
+        self.artist_card.footer.insert_child_after(artist_open, self.artist_card.more)
+        for card in (self.track_card, self.album_card, self.artist_card):
+            card.set_margin_top(4)
+            content.append(card)
+
         player.connect("track-changed", lambda *_: self._update_track())
         player.connect("state-changed", lambda *_: self._on_state())
         player.connect("queue-changed", lambda *_: self._update_queue())
@@ -254,6 +269,9 @@ class NowPlayingPanel(Gtk.Box):
         self.pos_label.set_label("0:00")
         self.dur_label.set_label(format_time(track["duration"]))
         self.scrolled.get_vadjustment().set_value(0)
+        self._web_loaded_for = None
+        if self.get_mapped():
+            self._load_web_info()
         for image in (self.cover, self.mini_cover):
             image.set_from_icon_name("media-optical-cd-audio-symbolic")
         info = self.app.album_for(track)
@@ -270,6 +288,44 @@ class NowPlayingPanel(Gtk.Box):
 
             self.app.covers.get(info, show)
             self.app.covers.get_look(info, apply)
+
+    def refresh_web_info(self):
+        """Na het aan- of uitzetten in Voorkeuren."""
+        self._web_loaded_for = None
+        if self.get_mapped():
+            self._load_web_info()
+
+    def _load_web_info(self):
+        """Pas ophalen als het paneel te zien is; dan maar één keer per nummer."""
+        track = self.player.current
+        if not track or self._web_loaded_for is track:
+            return
+        self._web_loaded_for = track
+        cards = (self.track_card, self.album_card, self.artist_card)
+        if not web_info_enabled(self.app):
+            for card in cards:
+                card.clear()
+            return
+        artist = track["artist"] or track["album_artist"] or ""
+        album_artist = track["album_artist"] or artist
+        title = track["title"] or ""
+        self.track_card.title.set_label(_("Over “{name}”").format(name=title))
+        self.track_card.load(wiki.track_info, title, artist)
+        album = self.app.album_for(track) or {}
+        if track["album"]:
+            self.album_card.title.set_label(_("Over {album}").format(album=track["album"]))
+            self.album_card.load(wiki.album_info, track["album"], album_artist,
+                                 album.get("mb_release_group") or track.get("mb_release_group"),
+                                 album.get("mb_album") or track.get("mb_album"))
+        else:
+            self.album_card.clear()
+        if album_artist:
+            self.artist_card.title.set_label(_("Over {name}").format(name=album_artist))
+            # De MusicBrainz-ID hoort bij de artiest van het nummer; alleen gebruiken als dat dezelfde is.
+            mbid = track.get("mb_artist") if not track["album_artist"] or track["album_artist"] == track["artist"] else None
+            self.artist_card.load(wiki.artist_info, album_artist, mbid)
+        else:
+            self.artist_card.clear()
 
     def _update_modes(self):
         p = self.player
@@ -295,6 +351,7 @@ class NowPlayingPanel(Gtk.Box):
         self._on_page_changed()
         if self._queue_stale:
             self._update_queue()
+        self._load_web_info()
 
     def _rebuild_queue(self):
         self._queue_idle = 0

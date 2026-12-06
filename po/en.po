@@ -24,25 +24,37 @@ msgstr "Enter a server address."
 msgid "Geen Jellyfin-server gevonden op “{address}”."
 msgstr "No Jellyfin server found at “{address}”."
 
+#: liner/core/wiki.py:21
+msgid "Nederlands"
+msgstr "Dutch"
+
+#: liner/core/wiki.py:21
+msgid "Engels"
+msgstr "English"
+
 #: liner/i18n.py:57
 #, python-brace-format
 msgid "{items} en {last}"
 msgstr "{items} and {last}"
 
-#: liner/ui/album.py:13 liner/ui/album.py:72 liner/ui/widgets.py:29
+#: liner/ui/album.py:15 liner/ui/album.py:79 liner/ui/widgets.py:29
 #: liner/ui/window.py:199
 msgid "Onbekend album"
 msgstr "Unknown album"
 
-#: liner/ui/album.py:74 liner/ui/widgets.py:32 liner/ui/window.py:200
+#: liner/ui/album.py:35
+msgid "Over dit album"
+msgstr "About this album"
+
+#: liner/ui/album.py:81 liner/ui/widgets.py:32 liner/ui/window.py:200
 msgid "Onbekende artiest"
 msgstr "Unknown artist"
 
-#: liner/ui/album.py:76 liner/ui/nowplaying.py:109
+#: liner/ui/album.py:83 liner/ui/nowplaying.py:113 liner/ui/nowplaying.py:200
 msgid "Naar artiest"
 msgstr "Go to artist"
 
-#: liner/ui/album.py:82 liner/ui/artist.py:20 liner/ui/home.py:128
+#: liner/ui/album.py:89 liner/ui/artist.py:21 liner/ui/home.py:128
 #: liner/ui/mbview.py:26
 #, python-brace-format
 msgid "{n} nummer"
@@ -50,17 +62,17 @@ msgid_plural "{n} nummers"
 msgstr[0] "{n} track"
 msgstr[1] "{n} tracks"
 
-#: liner/ui/album.py:86
+#: liner/ui/album.py:93
 msgid "map"
 msgstr "folder"
 
-#: liner/ui/album.py:93 liner/ui/artist.py:53 liner/ui/home.py:131
+#: liner/ui/album.py:100 liner/ui/artist.py:54 liner/ui/home.py:131
 #: liner/ui/widgets.py:21
 msgid "Afspelen"
 msgstr "Play"
 
-#: liner/ui/album.py:96 liner/ui/artist.py:56 liner/ui/home.py:134
-#: liner/ui/nowplaying.py:147 liner/ui/playerbar.py:54
+#: liner/ui/album.py:103 liner/ui/artist.py:57 liner/ui/home.py:134
+#: liner/ui/nowplaying.py:151 liner/ui/playerbar.py:54
 msgid "Willekeurig"
 msgstr "Shuffle"
 
@@ -68,56 +80,61 @@ msgstr "Shuffle"
 msgid "Speel je eigen muziekbibliotheek af, aangevuld met gegevens van internet."
 msgstr "Play your own music library, enriched with information from the web."
 
-#: liner/ui/artist.py:19 liner/ui/artist.py:204 liner/ui/window.py:227
+#: liner/ui/artist.py:20 liner/ui/artist.py:210 liner/ui/window.py:227
 #, python-brace-format
 msgid "{n} album"
 msgid_plural "{n} albums"
 msgstr[0] "{n} album"
 msgstr[1] "{n} albums"
 
-#: liner/ui/artist.py:22
+#: liner/ui/artist.py:23
 #, python-brace-format
 msgid "{n} keer beluisterd"
 msgid_plural "{n} keer beluisterd"
 msgstr[0] "{n} play"
 msgstr[1] "{n} plays"
 
-#: liner/ui/artist.py:49
+#: liner/ui/artist.py:50
 msgid "ARTIEST"
 msgstr "ARTIST"
 
-#: liner/ui/artist.py:69
+#: liner/ui/artist.py:66 liner/ui/nowplaying.py:323 liner/ui/window.py:118
+#, python-brace-format
+msgid "Over {name}"
+msgstr "About {name}"
+
+#: liner/ui/artist.py:75
 msgid "Populair"
 msgstr "Popular"
 
-#: liner/ui/artist.py:69
+#: liner/ui/artist.py:75
 msgid "Nummers"
 msgstr "Tracks"
 
-#: liner/ui/artist.py:80 liner/ui/window.py:163
+#: liner/ui/artist.py:86 liner/ui/window.py:163
 msgid "Albums"
 msgstr "Albums"
 
-#: liner/ui/artist.py:86
+#: liner/ui/artist.py:92
 msgid "Lijkt op"
 msgstr "Similar artists"
 
-#: liner/ui/artist.py:86
+#: liner/ui/artist.py:92
 msgid "Artiesten uit je bibliotheek eerst, daarna nieuwe tips"
 msgstr "Artists from your library first, then new suggestions"
 
-#: liner/ui/artist.py:113 liner/ui/home.py:163
+#: liner/ui/artist.py:119 liner/ui/home.py:163
 #, python-brace-format
 msgid "{n} keer"
 msgid_plural "{n} keer"
 msgstr[0] "{n} play"
 msgstr[1] "{n} plays"
 
-#: liner/ui/artist.py:139
+#: liner/ui/artist.py:145
 msgid "In je bibliotheek"
 msgstr "In your library"
 
-#: liner/ui/artist.py:139
+#: liner/ui/artist.py:145
 msgid "Nieuw voor jou"
 msgstr "New to you"
 
@@ -375,8 +392,12 @@ msgstr "Track {n} · {field}"
 
 #: liner/ui/mbview.py:179
 #, python-brace-format
-msgid "Jij: {ours}\nMusicBrainz: {theirs}"
-msgstr "You: {ours}\nMusicBrainz: {theirs}"
+msgid ""
+"Jij: {ours}\n"
+"MusicBrainz: {theirs}"
+msgstr ""
+"You: {ours}\n"
+"MusicBrainz: {theirs}"
 
 #: liner/ui/mbview.py:189
 msgid "Automatisch kiezen"
@@ -437,64 +458,74 @@ msgstr "Stop"
 msgid "Niet alle albums konden worden gecontroleerd; probeer het later opnieuw."
 msgstr "Not all albums could be checked; try again later."
 
-#: liner/ui/nowplaying.py:80
+#: liner/ui/nowplaying.py:84
 msgid "Paneel verbergen"
 msgstr "Hide panel"
 
-#: liner/ui/nowplaying.py:88
+#: liner/ui/nowplaying.py:92
 msgid "Speelt nu"
 msgstr "Now Playing"
 
-#: liner/ui/nowplaying.py:90
+#: liner/ui/nowplaying.py:94
 msgid "Songtekst"
 msgstr "Lyrics"
 
-#: liner/ui/nowplaying.py:98 liner/ui/nowplaying.py:114
+#: liner/ui/nowplaying.py:102 liner/ui/nowplaying.py:118
 #: liner/ui/playerbar.py:47
 msgid "Naar album"
 msgstr "Go to album"
 
-#: liner/ui/nowplaying.py:150 liner/ui/nowplaying.py:216
+#: liner/ui/nowplaying.py:154 liner/ui/nowplaying.py:231
 #: liner/ui/playerbar.py:57
 msgid "Vorige"
 msgstr "Previous"
 
-#: liner/ui/nowplaying.py:152 liner/ui/nowplaying.py:219
+#: liner/ui/nowplaying.py:156 liner/ui/nowplaying.py:234
 #: liner/ui/playerbar.py:60
 msgid "Afspelen/pauzeren"
 msgstr "Play/pause"
 
-#: liner/ui/nowplaying.py:155 liner/ui/nowplaying.py:222
+#: liner/ui/nowplaying.py:159 liner/ui/nowplaying.py:237
 #: liner/ui/playerbar.py:63
 msgid "Volgende"
 msgstr "Next"
 
-#: liner/ui/nowplaying.py:158 liner/ui/nowplaying.py:281
+#: liner/ui/nowplaying.py:162 liner/ui/nowplaying.py:337
 #: liner/ui/playerbar.py:66 liner/ui/playerbar.py:154
 msgid "Herhalen: uit"
 msgstr "Repeat: off"
 
-#: liner/ui/nowplaying.py:182
+#: liner/ui/nowplaying.py:186
 msgid "Volgende in de wachtrij"
 msgstr "Up next"
 
-#: liner/ui/nowplaying.py:183
+#: liner/ui/nowplaying.py:187
 msgid "Alles tonen"
 msgstr "Show all"
 
-#: liner/ui/nowplaying.py:281 liner/ui/playerbar.py:154
+#: liner/ui/nowplaying.py:312
+#, python-brace-format
+msgid "Over “{name}”"
+msgstr "About “{name}”"
+
+#: liner/ui/nowplaying.py:316
+#, python-brace-format
+msgid "Over {album}"
+msgstr "About {album}"
+
+#: liner/ui/nowplaying.py:337 liner/ui/playerbar.py:154
 msgid "Herhalen: alles"
 msgstr "Repeat: all"
 
-#: liner/ui/nowplaying.py:281 liner/ui/playerbar.py:155
+#: liner/ui/nowplaying.py:337 liner/ui/playerbar.py:155
 msgid "Herhalen: dit nummer"
 msgstr "Repeat: this track"
 
-#: liner/ui/nowplaying.py:315
+#: liner/ui/nowplaying.py:372
 msgid "Minder tonen"
 msgstr "Show less"
 
-#: liner/ui/nowplaying.py:316
+#: liner/ui/nowplaying.py:373
 #, python-brace-format
 msgid "Alles tonen ({n})"
 msgstr "Show all ({n})"
@@ -528,8 +559,8 @@ msgid "Online"
 msgstr "Online"
 
 #: liner/ui/preferences.py:30
-msgid "Liner stuurt alleen album- en artiestnamen of MusicBrainz-ID's, nooit je bestanden."
-msgstr "Liner only sends album and artist names or MusicBrainz IDs, never your files."
+msgid "Liner stuurt alleen titels, namen en MusicBrainz-ID's, nooit je bestanden."
+msgstr "Liner only sends titles, names and MusicBrainz IDs, never your files."
 
 #: liner/ui/preferences.py:31
 msgid "Ontbrekende hoezen online zoeken"
@@ -551,48 +582,56 @@ msgstr "Suggestions on the home page"
 msgid "Vergelijkbare artiesten via Deezer en ListenBrainz"
 msgstr "Similar artists from Deezer and ListenBrainz"
 
-#: liner/ui/preferences.py:48
+#: liner/ui/preferences.py:46
+msgid "Achtergrondinformatie van Wikipedia"
+msgstr "Background information from Wikipedia"
+
+#: liner/ui/preferences.py:47
+msgid "Een kort verhaal over het nummer, het album en de artiest"
+msgstr "A short story about the track, the album and the artist"
+
+#: liner/ui/preferences.py:53
 msgid "Algemeen"
 msgstr "General"
 
-#: liner/ui/preferences.py:49
+#: liner/ui/preferences.py:54
 msgid "Systeemtaal"
 msgstr "System language"
 
-#: liner/ui/preferences.py:51
+#: liner/ui/preferences.py:56
 msgid "Taal"
 msgstr "Language"
 
-#: liner/ui/preferences.py:51
+#: liner/ui/preferences.py:56
 msgid "Werkt na herstarten"
 msgstr "Takes effect after restarting"
 
-#: liner/ui/preferences.py:69
+#: liner/ui/preferences.py:74
 msgid "Nog geen mappen"
 msgstr "No folders yet"
 
-#: liner/ui/preferences.py:73
+#: liner/ui/preferences.py:78
 msgid "Map verwijderen"
 msgstr "Remove folder"
 
-#: liner/ui/preferences.py:82
+#: liner/ui/preferences.py:87
 #, python-brace-format
 msgid "Ingelogd als {user}"
 msgstr "Signed in as {user}"
 
-#: liner/ui/preferences.py:83
+#: liner/ui/preferences.py:88
 msgid "Ontkoppelen"
 msgstr "Disconnect"
 
-#: liner/ui/preferences.py:87
+#: liner/ui/preferences.py:92
 msgid "Niet gekoppeld"
 msgstr "Not connected"
 
-#: liner/ui/preferences.py:88
+#: liner/ui/preferences.py:93
 msgid "Speel muziek van je Jellyfin-server af"
 msgstr "Play music from your Jellyfin server"
 
-#: liner/ui/preferences.py:89
+#: liner/ui/preferences.py:94
 msgid "Koppelen…"
 msgstr "Connect…"
 
@@ -641,6 +680,23 @@ msgstr "Back"
 msgid "Verder"
 msgstr "Forward"
 
+#: liner/ui/wikicard.py:48
+msgid "Informatie ophalen…"
+msgstr "Fetching information…"
+
+#: liner/ui/wikicard.py:59 liner/ui/wikicard.py:169
+msgid "Meer lezen"
+msgstr "Read more"
+
+#: liner/ui/wikicard.py:90
+#, python-brace-format
+msgid "Wikipedia vraagt even geduld; opnieuw proberen over {retry_after} s…"
+msgstr "Wikipedia asks for a moment; trying again in {retry_after} s…"
+
+#: liner/ui/wikicard.py:169
+msgid "Minder"
+msgstr "Show less"
+
 #: liner/ui/window.py:37
 #, python-brace-format
 msgid "Kan niet afspelen: {msg}"
@@ -661,11 +717,6 @@ msgstr "Check: compare with MusicBrainz"
 #: liner/ui/window.py:114
 msgid "Bibliotheek bijwerken"
 msgstr "Update Library"
-
-#: liner/ui/window.py:118
-#, python-brace-format
-msgid "Over {name}"
-msgstr "About {name}"
 
 #: liner/ui/window.py:119
 msgid "Afsluiten"

@@ -27,7 +27,7 @@ class PreferencesDialog(Adw.PreferencesDialog):
 
         online = Adw.PreferencesGroup(
             title=_("Online"),
-            description=_("Liner stuurt alleen album- en artiestnamen of MusicBrainz-ID's, nooit je bestanden."))
+            description=_("Liner stuurt alleen titels, namen en MusicBrainz-ID's, nooit je bestanden."))
         artwork = Adw.SwitchRow(title=_("Ontbrekende hoezen online zoeken"),
                                 subtitle="Cover Art Archive, Deezer, iTunes",
                                 active=app.config.get("online_artwork", True))
@@ -43,6 +43,11 @@ class PreferencesDialog(Adw.PreferencesDialog):
                              active=app.config.get("discover", True))
         tips.connect("notify::active", lambda row, _p: self._set("discover", row.get_active()))
         online.add(tips)
+        web = Adw.SwitchRow(title=_("Achtergrondinformatie van Wikipedia"),
+                            subtitle=_("Een kort verhaal over het nummer, het album en de artiest"),
+                            active=app.config.get("web_info", True))
+        web.connect("notify::active", lambda row, _p: self._set_web_info(row.get_active()))
+        online.add(web)
         page.add(online)
 
         general = Adw.PreferencesGroup(title=_("Algemeen"))
@@ -104,6 +109,12 @@ class PreferencesDialog(Adw.PreferencesDialog):
 
     def _on_artwork(self, row, _pspec):
         self._set("online_artwork", row.get_active())
+
+    def _set_web_info(self, value):
+        self._set("web_info", value)
+        for win in self.app.get_windows():
+            if hasattr(win, "now_playing"):
+                win.now_playing.refresh_web_info()
 
     def _set(self, key, value):
         self.app.config[key] = value

@@ -14,6 +14,7 @@ liner/core/sources/folder.py
 liner/core/sources/__init__.py
 liner/core/sources/jellyfin.py
 liner/core/tags.py
+liner/core/wiki.py
 liner/i18n.py
 liner/__init__.py
 liner/__main__.py
@@ -34,4 +35,5 @@ liner/ui/preferences.py
 liner/ui/sources.py
 liner/ui/utils.py
 liner/ui/widgets.py
+liner/ui/wikicard.py
 liner/ui/window.py

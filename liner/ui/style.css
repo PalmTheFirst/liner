@@ -250,3 +250,23 @@ button.bar-left label.heading {
 avatar.cover-shadow {
   border-radius: 9999px;
 }
+
+/* Wikipedia-kaarten */
+
+.wiki-text {
+  line-height: 1.45;
+}
+
+.wiki-section-title {
+  font-weight: 800;
+}
+
+.wiki-more {
+  padding-left: 8px;
+  padding-right: 8px;
+  margin-left: -8px;
+}
+
+.wiki-source {
+  font-size: 0.9em;
+}

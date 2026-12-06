@@ -4,11 +4,12 @@ import random
 
 from gi.repository import Adw, Gio, GLib, GObject, Gtk, Pango
 
-from ..core import discover
+from ..core import discover, wiki
 from ..i18n import _, format_number, ngettext
 from . import look
 from .widgets import Shelf, album_card, cover_image
 from .utils import format_time, run_async
+from .wikicard import WikiCard, web_info_enabled
 
 
 def esc(text):
@@ -60,6 +61,11 @@ class ArtistPage(Adw.NavigationPage):
         info.append(actions)
         head.append(info)
         content.append(head)
+
+        if web_info_enabled(self.app):
+            card = WikiCard(_("Over {name}").format(name=artist["name"]), collapsed_lines=6)
+            card.load(wiki.artist_info, artist["name"], artist.get("mbid"))
+            content.append(card)
 
         # Populair: meest beluisterd (of anders de eerste nummers)
         popular = self.tracks[:5]

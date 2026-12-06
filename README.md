@@ -40,6 +40,11 @@ Available in English and Dutch.
 - **Player bar**: on the left the cover, title, artist, album and quality (*Hi-Res*, *Lossless*);
   in the middle the controls with the timeline; on the right volume, the panel and stop. In narrow
   windows the bar is always shown and the panel slides over the content
+- **Background stories from Wikipedia** about the track, the album and the artist: in the Now
+  Playing panel, on album pages and on artist pages. A short summary, with *Read more* for the
+  background, writing and recording sections. Albums and artists are found via their MusicBrainz
+  ID on Wikidata, so you get the right article; with a Dutch interface the Dutch article is used
+  when it has enough to tell. Can be turned off in Preferences
 - **Synced lyrics** (Ctrl+L): the current line lights up and scrolls along; click a line to jump to
   it. Sources: an `.lrc` file next to the track, the lyrics in the file itself, your Jellyfin
   server, or online via [LRCLIB](https://lrclib.net)
@@ -65,10 +70,9 @@ Available in English and Dutch.
 1. **Apply corrections** from the comparison: per difference or per album, in the files themselves
    (mutagen) or on the Jellyfin server (requires an administrator account). After that: recognise
    tracks with messy tags via an audio fingerprint (Chromaprint/AcoustID).
-2. Background information from Wikipedia for tracks, albums and artists.
-3. Playlists, MPRIS (media keys and the GNOME media controls).
-4. Windows version.
-5. Android app.
+2. Playlists, MPRIS (media keys and the GNOME media controls).
+3. Windows version.
+4. Android app.
 
 ## Architecture
 
@@ -144,7 +148,8 @@ msgmerge --update po/en.po po/liner.pot
 
 ## Privacy
 
-Only album and artist names or MusicBrainz IDs are sent online, never file paths. MusicBrainz gets
+Only titles, names and MusicBrainz IDs are sent online (to MusicBrainz, Wikipedia/Wikidata, LRCLIB,
+Deezer, ListenBrainz and cover art services), never file paths. MusicBrainz gets
 at most one request per second, as the site asks. Responses are cached for 30 days in
 `~/.cache/liner/web`.
 

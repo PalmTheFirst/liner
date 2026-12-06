@@ -3,9 +3,11 @@ import random
 from gi.repository import Adw, GLib, Gtk, Pango
 
 from ..i18n import _, join_and, ngettext
+from ..core import wiki
 from . import look
 from .mbview import MusicBrainzSection
 from .utils import format_time, quality
+from .wikicard import WikiCard, web_info_enabled
 
 
 class AlbumPage(Adw.NavigationPage):
@@ -29,6 +31,11 @@ class AlbumPage(Adw.NavigationPage):
         for index, track in enumerate(self.tracks):
             tracks.append(self._track_row(index, track, multi_disc))
         content.append(tracks)
+        if web_info_enabled(window.app):
+            card = WikiCard(_("Over dit album"), collapsed_lines=6)
+            card.load(wiki.album_info, album["album"], album["artist"], album.get("mb_release_group"),
+                      album.get("mb_album"))
+            content.append(card)
         content.append(MusicBrainzSection(window, album))
 
         view.set_content(Gtk.ScrolledWindow(child=Adw.Clamp(maximum_size=860, child=content), vexpand=True,

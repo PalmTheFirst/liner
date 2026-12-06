@@ -16,8 +16,8 @@ import urllib.request
 from .. import APP_ID, APP_NAME, VERSION
 from . import paths
 
-# Projectpagina voor de User-Agent (MusicBrainz vraagt erom); vul in als de repository openbaar is.
-PROJECT_URL = ""
+# Projectpagina voor de User-Agent: MusicBrainz en Wikimedia vragen om een manier om de maker te bereiken.
+PROJECT_URL = "https://github.com/PalmTheFirst/liner"
 
 MIN_INTERVAL = 0.6   # seconden tussen verzoeken naar dezelfde host
 HOST_INTERVAL = {"musicbrainz.org": 1.2}  # MusicBrainz: maximaal één verzoek per seconde
